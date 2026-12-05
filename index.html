@@ -125,6 +125,16 @@ label{font-weight:600;display:block;margin:14px 0 6px}
 .seg .again{background:var(--red);color:#fff}
 .hint{display:inline-block;vertical-align:2px;margin-left:6px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--goldbg);color:var(--ink);white-space:nowrap}
 .also{font-size:15px;color:var(--soft);margin-top:6px}.also span{color:var(--ink);font-weight:600}
+.wordhelp{border:2px solid var(--line);border-radius:14px;margin:0 0 12px;background:var(--bg)}
+.wordhelp summary{padding:4px 14px;font-size:16px;list-style:none;gap:6px}
+.wordhelp summary::-webkit-details-marker{display:none}
+.wordhelp summary::before{content:"▸";color:var(--gold);font-size:14px;transition:transform .15s}
+.wordhelp[open] summary::before{transform:rotate(90deg)}
+.wordhelp summary small{font-weight:400;color:var(--soft);font-size:14px}
+.whbody{padding:0 14px 12px}
+.wl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px 16px}
+.wl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wl li span{color:var(--soft)}.wl li b{text-align:right}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .toprow p{margin:0}
 .rulesbtn{min-height:40px;padding:6px 12px;border-radius:99px;font-size:15px;background:var(--goldbg);color:var(--ink);border:0;gap:6px}
@@ -164,6 +174,7 @@ body.sheet-open{overflow:hidden}
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
+<script src="words.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

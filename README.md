@@ -22,6 +22,7 @@ Progress from all devices is merged, so nothing done on one device is lost. The 
 - `index.html`: layout and styles
 - `app.js`: app logic (spaced repetition, drills, AI correction)
 - `data.js`: grammar patterns, example sentences and writing tasks. Edit this file to add content.
+- `words.js`: "Word help" for each sentence (English word = German dictionary form)
 - `api/sync.js`: Vercel function that stores progress in Upstash Redis
 - `sw.js`, `manifest.webmanifest`: offline support and installing to the home screen
 

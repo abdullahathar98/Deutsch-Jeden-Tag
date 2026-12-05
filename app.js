@@ -17,7 +17,7 @@ const LANGS = { en: 'simple English', ur: 'Urdu written in Urdu script', ru: 'Ro
 function fill(s) {
   s = s && typeof s === 'object' ? s : {};
   return Object.assign({ v: 1, cards: {}, custom: [], patterns: {}, days: {}, writes: [] }, s,
-    { settings: Object.assign({ key: '', model: '', lang: 'en', rate: 0.9, newPerDay: 0 }, s.settings || {},
+    { settings: Object.assign({ key: '', model: '', lang: 'en', rate: 0.9, newPerDay: 0, drill: 'write' }, s.settings || {},
         { sync: Object.assign({ on: false, pw: '', last: 0 }, (s.settings && s.settings.sync) || {}) }) });
 }
 function load() { try { return fill(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return fill({}); } }
@@ -134,6 +134,34 @@ function alsoCorrect(c, shown) {
 // English prompt with (du) (Sie) (female) (male) shown as small tags
 const HINTS = { du: 'du · informal', Sie: 'Sie · polite', female: 'female', male: 'male' };
 const enHTML = en => esc(en).replace(/\((du|Sie|female|male)\)/g, (_, k) => `<span class="hint">${HINTS[k]}</span>`);
+
+/* ---------- word help: dictionary forms, hidden until opened ---------- */
+const parseWords = str => String(str || '').split('|').map(x => x.split('=').map(t => t.trim())).filter(x => x.length === 2 && x[0] && x[1]);
+function wordsFor(id) {
+  const s = SENT[id];
+  if (s) { const i = +id.split('-')[1]; return parseWords(((window.WORDS || {})[s.pid] || [])[i]); }
+  const c = S.custom.find(c => c.id === id);
+  return c && Array.isArray(c.words) ? c.words : null;
+}
+const wordList = ws => `<ul class="wl">${ws.map(([en, de]) => `<li><span>${esc(en)}</span><b lang="de">${esc(de)}</b></li>`).join('')}</ul>`;
+function wordHelp(id) {
+  const ws = wordsFor(id);
+  return `<details class="wordhelp" id="wh"><summary>Word help <small>— only if you need it</small></summary>
+    <div class="whbody">${ws ? wordList(ws) + '<p class="muted" style="font-size:14px">Dictionary forms only. You add the endings, the case and the word order.</p>' : `<button class="ghost" data-act="aiwords" data-id="${esc(id)}">Get the words from Gemini</button>`}</div></details>`;
+}
+async function aiWords(b) {
+  const c = card(b.dataset.id); if (!c) return;
+  const box = b.parentElement; box.innerHTML = '<p><span class="spin"></span> Getting the words…</p>';
+  try {
+    const r = await gemini(`You help a German learner (A1–A2) translate this English sentence themselves: "${c.en}". The correct German is: "${c.de}".
+List the content words they need as dictionary forms only: verbs as infinitive (separable verbs joined, e.g. anrufen; reflexive with sich), nouns with der/die/das, adjectives and adverbs in base form. Do NOT give conjugated forms, case endings or the word order. Skip ich/du/er/sie/es/wir/ihr and articles. Order them as they appear in the English sentence.
+Reply ONLY with JSON: {"words": [["English word", "German dictionary form"]]}`);
+    const ws = (Array.isArray(r.words) ? r.words : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [String(x[0]), String(x[1])]);
+    if (!ws.length) throw new Error('No words came back. Try again.');
+    const cc = S.custom.find(x => x.id === c.id); if (cc) { cc.words = ws; save(); }
+    box.innerHTML = wordList(ws);
+  } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>${e.nokey ? '<a href="#settings">Open Settings</a>' : ''}`; }
+}
 
 /* ---------- spaced repetition ---------- */
 // q: 0 again, 1 hard, 2 good, 3 easy
@@ -417,6 +445,7 @@ ACT.key = b => {
 ACT.mic = b => { const f = $('#' + b.dataset.for); if (f) listen(f, b); };
 ACT.go = b => { location.hash = b.dataset.to; };
 ACT.rules = b => openRules(b.dataset.p, b);
+ACT.aiwords = aiWords;
 
 /* ---------- rules panel: the pattern's rules, available during every exercise ---------- */
 const BOOK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>';
@@ -519,6 +548,7 @@ function review() {
     <div class="card">
       <div class="toprow"><span class="chip">${esc(from)}</span>${SENT[id] ? rulesBtn(SENT[id].pid) : ''}</div>
       <p class="prompt">${enHTML(c.en)}</p>
+      ${wordHelp(id)}
       ${answerBox('ans', 'Say it or type it in German…', 2)}
       <div class="row"><button id="check">Check</button><button class="ghost" id="idk">Show answer</button></div>
       <div id="out"></div>
@@ -616,10 +646,11 @@ function lesson(pid) {
     ${p.tip ? `<div class="tip"><b>Tip for you</b><br>${p.tip}</div>` : ''}
     <h3>Listen and read</h3>
     <div class="card">${p.s.slice(0, 4).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:18px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${enHTML(en)}</small></div></div>`).join('')}</div>
-    <div class="row"><button id="start">Practise: 10 exercises</button></div>`;
+    <div class="row"><button id="start">${S.settings.drill === 'mixed' ? 'Practise: 10 exercises' : 'Practise: write 10 sentences'}</button></div>
+    <p class="muted" style="text-align:center">${S.settings.drill === 'mixed' ? 'Mixed mode: gaps, word order and full sentences.' : 'You write every sentence yourself. Word help is there if you need it.'}</p>`;
   $('#start').onclick = () => {
     const ids = shuffle(p.s.map((_, i) => p.id + '-' + i));
-    L.items = ids.map((id, k) => ({ id, type: k < 4 ? 'gap' : k < 7 ? 'order' : 'tr' }));
+    L.items = ids.map((id, k) => ({ id, type: S.settings.drill === 'mixed' ? (k < 4 ? 'gap' : k < 7 ? 'order' : 'tr') : 'tr' }));
     drill();
   };
 }
@@ -672,7 +703,7 @@ function drill() {
     };
   } else {
     view.innerHTML = head + `<div class="card"><span class="chip">Say it in German</span>
-      <p class="prompt">${enHTML(s.en)}</p>${answerBox('ans', 'Type or speak the whole sentence…', 2)}
+      <p class="prompt">${enHTML(s.en)}</p>${wordHelp(s.id)}${answerBox('ans', 'Write the whole sentence in German…', 2)}
       <div class="row"><button id="check">Check</button></div><div id="out"></div></div>`;
     const ta = $('#ans'); ta.focus();
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#check').click(); } });
@@ -872,6 +903,8 @@ function settings() {
     <div class="card">
       <label for="lang" style="margin-top:0">Explain my mistakes in</label>
       <select id="lang">${Object.entries({ en: 'English', ur: 'اردو (Urdu)', ru: 'Roman Urdu' }).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <label for="drill">Lesson exercises</label>
+      <select id="drill"><option value="write" ${st.drill !== 'mixed' ? 'selected' : ''}>Write every sentence yourself (recommended)</option><option value="mixed" ${st.drill === 'mixed' ? 'selected' : ''}>Mixed: gaps, word order, sentences (easier)</option></select>
       <label for="rate">German voice speed</label>
       <select id="rate">${[[0.7, 'Slow'], [0.9, 'Normal'], [1, 'Natural']].map(([v, l]) => `<option value="${v}" ${+st.rate === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <div class="row"><button class="ghost" data-act="say" data-t="Hallo! Ich lerne jeden Tag Deutsch.">Test the voice</button></div>
@@ -921,6 +954,7 @@ function settings() {
     catch (e) { ks.innerHTML = '<b class="bad">' + esc(e.message) + '</b>'; }
   };
   $('#lang').onchange = e => { S.settings.lang = e.target.value; save(); toast('Saved'); };
+  $('#drill').onchange = e => { S.settings.drill = e.target.value; save(); toast('Saved'); };
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); toast('Saved'); };
   $('#exp').onclick = async () => {
     const data = JSON.stringify(Object.assign({}, S, { settings: Object.assign({}, S.settings, { key: '', sync: undefined }) }));

@@ -1,0 +1,222 @@
+// "Word help" for each sentence: English word = German dictionary form.
+// Only base forms are given (infinitive, noun with article), so you still
+// build the sentence yourself: verb ending, case, word order.
+// Key: pattern id, then one line per sentence in the same order as data.js.
+window.WORDS = {
+p1: [
+  'live = wohnen | for (up to now) = seit | three = drei | year = das Jahr (pl. die Jahre) | Germany = Deutschland',
+  'speak = sprechen | German (language) = Deutsch',
+  'bus = der Bus | leave / go (by vehicle) = fahren | at (time) = um | eight o\'clock = acht Uhr',
+  'what = was | cost = kosten | that = das',
+  'take = nehmen | apple cake = der Apfelkuchen',
+  'be = sein | very = sehr | friendly = freundlich',
+  'have = haben | a lot = viel | to do = zu tun | today = heute',
+  'my = mein | neighbour = der Nachbar / die Nachbarin | work = arbeiten | in = in | hospital = das Krankenhaus',
+  'eat = essen | no / not any = kein | meat = das Fleisch',
+  'you (all) = ihr | be = sein | late = zu spät'
+],
+p2: [
+  'tomorrow = morgen | go (travel) = fahren | to (a city) = nach',
+  'today = heute | have = haben | appointment = der Termin',
+  'at the weekend = am Wochenende | visit = besuchen | our = unser | friend = der Freund (pl. die Freunde)',
+  'now = jetzt | understand = verstehen | that = das',
+  'course = der Kurs | start = beginnen | at nine o\'clock = um neun Uhr',
+  'in summer = im Sommer | it = es | very = sehr | nice = schön | here = hier',
+  'unfortunately = leider | have = haben | no = kein | time = die Zeit',
+  'after = nach | work = die Arbeit | go shopping = einkaufen gehen',
+  'on Monday = am Montag | work = arbeiten | from home = von zu Hause',
+  'then = dann | take = nehmen | second = zweite | street = die Straße | on the left = links'
+],
+p3: [
+  'where = wo | live = wohnen',
+  'have = haben | appointment = der Termin',
+  'when = wann | next = nächste | train = der Zug | come = kommen',
+  'can = können | pay = bezahlen | by card = mit Karte',
+  'how long = wie lange | take (time) = dauern | that = das',
+  'is there = es gibt | pharmacy = die Apotheke | here = hier',
+  'why = warum | learn = lernen | German = Deutsch',
+  'what = was | do = machen | for a living = beruflich',
+  'this = dieser | seat = der Platz | free = frei',
+  'how much = wie viel | cost = kosten | ticket = die Fahrkarte'
+],
+p4: [
+  'have = haben | no / not any = kein | time = die Zeit',
+  'that = das | not = nicht | my = mein | car = das Auto',
+  'understand = verstehen | that = das | not = nicht',
+  'have = haben | no / not a = kein | car = das Auto',
+  'come = kommen | today = heute | not = nicht',
+  'there is = es gibt | no = kein | parking space = der Parkplatz | here = hier',
+  'drink = trinken | not any = kein | coffee = der Kaffee',
+  'food = das Essen | not = nicht | spicy = scharf',
+  'they = sie | have = haben | no = kein | child = das Kind (pl. die Kinder)',
+  'be = sein | not = nicht | tired = müde'
+],
+p5: [
+  'need = brauchen | appointment = der Termin',
+  'look for = suchen | station = der Bahnhof',
+  'buy = kaufen | table = der Tisch',
+  'have = haben | pen = der Stift',
+  'ask = fragen | landlord = der Vermieter',
+  'take = nehmen | bag = die Tasche',
+  'have (a drink) = trinken | tea = der Tee',
+  'have = haben | brother = der Bruder | and = und | sister = die Schwester',
+  'already = schon | have = haben | form = das Formular',
+  'need = brauchen | key = der Schlüssel'
+],
+p6: [
+  'have to = müssen | go = gehen | to the doctor = zum Arzt | today = heute',
+  'can = können | help = helfen | me = mir',
+  'want = wollen | go on holiday = in den Urlaub fahren | in summer = im Sommer',
+  'be allowed = dürfen | people in general = man | smoke = rauchen | here = hier | not = nicht',
+  'would like = möchten | make an appointment = einen Termin machen',
+  'be supposed to = sollen | fill out = ausfüllen | form = das Formular',
+  'can = können | repeat = wiederholen | that = das | please = bitte',
+  'unfortunately = leider | can = können | come = kommen | not = nicht',
+  'must = müssen | pay = bezahlen | rent = die Miete | by (a date) = bis | the third (of the month) = zum Dritten',
+  'want = wollen | speak = sprechen | better = besser | German = Deutsch'
+],
+p7: [
+  'call (phone) = anrufen | tomorrow = morgen',
+  'train = der Zug | arrive = ankommen | at ten o\'clock = um zehn Uhr',
+  'when = wann | course = der Kurs | start = anfangen',
+  'go shopping = einkaufen | on Saturday = am Samstag',
+  'please = bitte | fill out = ausfüllen | this = dieser | form = das Formular',
+  'move (house) = umziehen | next month = nächsten Monat',
+  'get up = aufstehen | at six o\'clock = um sechs Uhr | every day = jeden Tag',
+  'close = zumachen | window = das Fenster | please = bitte',
+  'pick up = abholen | child = das Kind (pl. die Kinder) | at three o\'clock = um drei Uhr',
+  'shop = der Laden | open = aufmachen | at eight o\'clock = um acht Uhr'
+],
+p8: [
+  'work = arbeiten | late / for a long time = lange | yesterday = gestern',
+  'go (travel) = fahren | to (a city) = nach',
+  'eat = essen | yet / already = schon',
+  'already = schon | pay = bezahlen | bill = die Rechnung',
+  'stay = bleiben | at home = zu Hause',
+  'understand = verstehen | that = das | not = nicht',
+  'call (phone) = anrufen | me = mich',
+  'when = wann | come = kommen | to Germany = nach Deutschland',
+  'find = finden | new = neu | apartment = die Wohnung',
+  'forget = vergessen | my = mein | key = der Schlüssel'
+],
+p9: [
+  'go (by vehicle) = fahren | by / with = mit | bus = der Bus',
+  'go = gehen | to = zu | doctor = der Arzt / die Ärztin',
+  'live = wohnen | with (at someone\'s home) = bei | her = ihr | sister = die Schwester',
+  'come = kommen | just (right now) = gerade | from = von | work = die Arbeit',
+  'can = können | help = helfen (+ dative)',
+  'dress = das Kleid | like (literally: please someone) = gefallen (+ dative)',
+  'thank = danken (+ dative) | you (polite) = Sie',
+  'live = wohnen | for (up to now) = seit | one year = ein Jahr (das) | here = hier',
+  'go = gehen | to = zu | bank = die Bank',
+  'speak = sprechen | with = mit | landlord = der Vermieter'
+],
+p10: [
+  'be = sein | in = in | supermarket = der Supermarkt',
+  'go = gehen | to / into = in | supermarket = der Supermarkt',
+  'book = das Buch | lie (be lying) = liegen | on = auf | table = der Tisch',
+  'put (lay down) = legen | book = das Buch | on = auf | table = der Tisch',
+  'live = wohnen | in = in | city centre = die Stadtmitte',
+  'child = das Kind (pl. die Kinder) | play = spielen | in = in | park = der Park',
+  'hang = hängen | picture = das Bild | on = an | wall = die Wand',
+  'picture = das Bild | hang = hängen | on = an | wall = die Wand',
+  'go = fahren | to (the sea) = an | sea = das Meer | at the weekend = am Wochenende',
+  'car = das Auto | stand = stehen | in front of = vor | house = das Haus'
+],
+p11: [
+  'come = kommen | later = später | because = weil | have = haben | appointment = der Termin',
+  'think / believe = glauben | that (conjunction) = dass | that (this) = das | correct = richtig',
+  'if / when = wenn | rain = regnen | stay = bleiben | at home = zu Hause',
+  'learn = lernen | German = Deutsch | because = weil | would like = möchten | work = arbeiten | here = hier',
+  'say = sagen | that = dass | sick = krank',
+  'call (phone) = anrufen | me = mich | when = wenn | have time = Zeit haben',
+  'know (a fact) = wissen | if / whether = ob | shop = der Laden | open = offen | today = heute',
+  'tired = müde | because = weil | sleep = schlafen | badly = schlecht',
+  'hope = hoffen | that = dass | pass (an exam) = bestehen | exam = die Prüfung',
+  'when = wenn | have time = Zeit haben | like to (do) = gern | cook = kochen'
+],
+p12: [
+  'look forward to = sich freuen auf | weekend = das Wochenende',
+  'have to = müssen | hurry = sich beeilen',
+  'how = wie | feel = sich fühlen',
+  'sign up for = sich anmelden für | course = der Kurs',
+  'be interested in = sich interessieren für | football = der Fußball',
+  'sit down = sich setzen | please = bitte',
+  'remember = sich erinnern | not = nicht',
+  'be annoyed about = sich ärgern über | noise = der Lärm',
+  'have to = müssen | change your registration = sich ummelden | with = bei | city = die Stadt',
+  'meet = sich treffen | at seven o\'clock = um sieben Uhr'
+],
+p13: [
+  'yesterday = gestern | be = sein | sick = krank',
+  'have = haben | no = kein | time = die Zeit',
+  'can = können | sleep = schlafen | not = nicht',
+  'have to = müssen | wait = warten | a long time = lange',
+  'where = wo | be = sein',
+  'weather = das Wetter | be = sein | nice = schön',
+  'want = wollen | call (phone) = anrufen | me = mich',
+  'have = haben | nice = schön | day = der Tag',
+  'earlier / in the past = früher | be allowed = dürfen | people in general = man | park = parken | here = hier',
+  'doctor = der Arzt / die Ärztin | have = haben | free = frei | appointment = der Termin | no = kein | today = heute'
+],
+p14: [
+  'big = groß | than = als | Munich = München',
+  'drink = trinken | like (doing) = gern | tea = der Tee | than = als | coffee = der Kaffee',
+  'this = dieser | apartment = die Wohnung | cheap = billig',
+  'as … as = so … wie | old = alt',
+  'in winter = im Winter | cold = kalt | here = hier | than = als | my = mein | home country = die Heimat',
+  'good = gut | bakery = der Bäcker / die Bäckerei | in = in | town = die Stadt',
+  'like (doing) = gern | eat = essen | rice = der Reis',
+  'can = können | speak = sprechen | slowly = langsam | please = bitte',
+  'my = mein | German = Deutsch | get / become = werden | good = gut',
+  'train = der Zug | fast = schnell | than = als | bus = der Bus'
+],
+p15: [
+  'can = können | help = helfen (+ dative) | please = bitte',
+  'would like (to have) = gern haben | bread roll = das Brötchen',
+  'would = werden | like to = gern | arrange = vereinbaren | appointment = der Termin',
+  'if = wenn | have = haben | more = mehr | time = die Zeit | would = werden | study = lernen',
+  'would = werden | say = sagen | that = das | slowly = langsam | please = bitte',
+  'in your place = an deiner Stelle | would = werden | go = gehen | to the doctor = zum Arzt',
+  'it = es | be = sein | nice = schön | if = wenn | can = können | come = kommen',
+  'can = können | open = aufmachen | window = das Fenster',
+  'have = haben | question = die Frage',
+  'should = sollen | leave (set off) = losfahren | earlier = früher'
+],
+p16: [
+  'that = das | woman = die Frau | who = der / die / das | live = wohnen | next to = neben (+ dative)',
+  'doctor = der Arzt / die Ärztin | know (a person) = kennen | very = sehr | good = gut',
+  'that = das | form = das Formular | need = brauchen',
+  'course = der Kurs | start = beginnen | tomorrow = morgen | full = voll',
+  'where = wo | letter = der Brief | receive = bekommen',
+  'look for = suchen | apartment = die Wohnung | not = nicht | too = zu | expensive = teuer',
+  'man = der Mann | work = arbeiten | with = mit',
+  'colleague = der Kollege / die Kollegin | help = helfen (+ dative) | nice = nett',
+  'restaurant = das Restaurant | recommend = empfehlen | be = sein | great = super',
+  'know (a person) = kennen | someone = jemand | speak = sprechen | well = gut | German = Deutsch'
+],
+p17: [
+  'sick = krank | so / that\'s why = deshalb | stay = bleiben | at home = zu Hause',
+  'rain = regnen | anyway = trotzdem | go for a walk = spazieren gehen',
+  'although = obwohl | tired = müde | still = noch | study = lernen',
+  'bus = der Bus | late = spät | that\'s why = deshalb | come late = zu spät kommen',
+  'although = obwohl | expensive = teuer | buy = kaufen',
+  'have = haben | little = wenig | time = die Zeit | still / anyway = trotzdem | study = lernen | every day = jeden Tag',
+  'learn = lernen | German = Deutsch | in order to = um … zu | job = die Arbeit | find = finden',
+  'go = gehen | to = zu | pharmacy = die Apotheke | in order to = um … zu | buy = kaufen | medicine = das Medikament (pl. die Medikamente)',
+  'forget = vergessen | call (phone) = anrufen | you = dich',
+  'important = wichtig | be = sein | on time = pünktlich'
+],
+p18: [
+  'letter = der Brief | send = schicken | tomorrow = morgen',
+  'German = Deutsch | speak = sprechen | here = hier',
+  'apartment = die Wohnung | renovate = renovieren',
+  'application = der Antrag | reject = ablehnen',
+  'parcel = das Paket | deliver = liefern | yesterday = gestern',
+  'bill = die Rechnung | must = müssen | pay = bezahlen | by (a date) = bis | Friday = Freitag',
+  'your (polite) = Ihr | application = der Antrag | process = bearbeiten',
+  'child = das Kind (pl. die Kinder) | pick up = abholen | at three o\'clock = um drei Uhr',
+  'form = das Formular | must = müssen | sign = unterschreiben',
+  'appointment = der Termin | postpone = verschieben'
+]
+};
