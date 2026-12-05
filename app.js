@@ -51,15 +51,15 @@ function parse(raw) {
   return { text: parts.map(p => p.t).join(''), parts, gaps };
 }
 const SENT = {};
-PATTERNS.forEach((p, pi) => p.s.forEach(([de, en], i) => {
+PATTERNS.forEach((p, pi) => p.s.forEach(([de, en, alts], i) => {
   const id = p.id + '-' + i;
-  SENT[id] = { id, pid: p.id, pnum: pi + 1, raw: de, de: parse(de).text, en };
+  SENT[id] = { id, pid: p.id, pnum: pi + 1, raw: de, de: parse(de).text, en, alts: alts || [] };
 }));
 const pat = id => PATTERNS.find(p => p.id === id);
 function card(id) {
   if (SENT[id]) return SENT[id];
   const c = S.custom.find(c => c.id === id);
-  return c ? { id, de: c.de, en: c.en, src: c.src } : null;
+  return c ? { id, de: c.de, en: c.en, src: c.src, alts: [] } : null;
 }
 function addCustom(de, en, src) {
   de = String(de || '').trim(); en = String(en || '').trim();
@@ -115,6 +115,25 @@ function diff(user, answer) {
     ans: A.map((w, k) => keepA.has(k) ? esc(w) : '<mark class="add">' + esc(w) + '</mark>').join(' ')
   };
 }
+
+// check against the main answer and every other correct answer; returns the best match
+const RANK = { ok: 3, case: 2, close: 1, bad: 0 };
+function judgeBest(user, c) {
+  let best = { v: 'bad', ans: c.de };
+  for (const a of [c.de, ...(c.alts || [])]) {
+    const v = judge(user, a);
+    if (RANK[v] > RANK[best.v]) best = { v, ans: a };
+  }
+  return best;
+}
+// the other correct forms, so you learn them too (e.g. Nachbar / Nachbarin)
+function alsoCorrect(c, shown) {
+  const others = [c.de, ...(c.alts || [])].filter(a => a !== shown).slice(0, 2);
+  return others.length ? `<p class="also">Also correct: ${others.map(a => `<span>${esc(a)}</span>`).join(' · ')}</p>` : '';
+}
+// English prompt with (du) (Sie) (female) (male) shown as small tags
+const HINTS = { du: 'du · informal', Sie: 'Sie · polite', female: 'female', male: 'male' };
+const enHTML = en => esc(en).replace(/\((du|Sie|female|male)\)/g, (_, k) => `<span class="hint">${HINTS[k]}</span>`);
 
 /* ---------- spaced repetition ---------- */
 // q: 0 again, 1 hard, 2 good, 3 easy
@@ -410,7 +429,7 @@ function rulesHTML(p) {
     <ul class="rules">${p.rules.map(x => `<li>${x}</li>`).join('')}</ul>
     ${p.tip ? `<div class="tip"><b>Tip for you</b><br>${p.tip}</div>` : ''}
     <h3>Examples</h3>
-    ${p.s.slice(0, 3).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:17px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${esc(en)}</small></div></div>`).join('')}`;
+    ${p.s.slice(0, 3).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:17px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${enHTML(en)}</small></div></div>`).join('')}`;
 }
 function openRules(pid, opener) {
   const p = pat(pid); if (!p) return;
@@ -499,7 +518,7 @@ function review() {
     <p class="muted">${R.i + 1} of ${R.queue.length}</p>
     <div class="card">
       <div class="toprow"><span class="chip">${esc(from)}</span>${SENT[id] ? rulesBtn(SENT[id].pid) : ''}</div>
-      <p class="prompt">${esc(c.en)}</p>
+      <p class="prompt">${enHTML(c.en)}</p>
       ${answerBox('ans', 'Say it or type it in German…', 2)}
       <div class="row"><button id="check">Check</button><button class="ghost" id="idk">Show answer</button></div>
       <div id="out"></div>
@@ -517,18 +536,19 @@ function nextDueText() {
   return m <= 0 ? '' : 'Next card in ' + (m < 60 ? m + ' min.' : m < 1440 ? Math.round(m / 60) + ' h.' : Math.round(m / 1440) + ' days.');
 }
 function reveal(id, user) {
-  const c = card(id), v = user.trim() ? judge(user, c.de) : 'bad';
+  const c = card(id), jb = user.trim() ? judgeBest(user, c) : { v: 'bad', ans: c.de }, v = jb.v, ans = jb.ans;
   const firstTry = !R.seen || !R.seen.has(id);
   R.seen = R.seen || new Set(); R.seen.add(id);
   $('#check').disabled = $('#idk').disabled = true;
-  const d = user.trim() ? diff(user, c.de) : null;
+  const d = user.trim() ? diff(user, ans) : null;
   const msg = { ok: ['ok', 'Richtig!'], case: ['ok', 'Richtig! Watch the capital letters — German nouns start with a capital.'], close: ['meh', 'Almost — small spelling mistake.'], bad: ['bad', user.trim() ? 'Not quite.' : 'Here is the answer.'] }[v];
   const good = v !== 'bad';
   $('#out').innerHTML = `
     <div class="fb ${msg[0]}">
       <div class="verdict ${msg[0]}">${esc(msg[1])}</div>
       ${d && v !== 'ok' ? `<p class="muted">You wrote:</p><p>${d.user}</p>` : ''}
-      <p class="de">${d ? d.ans : esc(c.de)} ${sayBtn(c.de)}</p>
+      <p class="de">${d ? d.ans : esc(ans)} ${sayBtn(ans)}</p>
+      ${alsoCorrect(c, ans)}
       ${!good && user.trim() ? `<div id="ai"><button class="ghost" id="askai">Is my answer also correct? Ask AI</button></div>` : ''}
     </div>
     <p class="muted" style="margin-top:14px">How well did you know it?</p>
@@ -538,7 +558,7 @@ function reveal(id, user) {
       <button data-q="2">Good<small>${nextLabel(id, 2)}</small></button>
       <button class="ghost" data-q="3">Easy<small>${nextLabel(id, 3)}</small></button>
     </div>`;
-  speak(c.de);
+  speak(ans);
   if (!good) $$('.seg button').forEach(b => { if (b.dataset.q !== '0') b.classList.add('ghost'); });
   $$('.seg button').forEach(b => b.onclick = () => {
     const q = +b.dataset.q; grade(id, q); mark('rev');
@@ -595,7 +615,7 @@ function lesson(pid) {
     <div class="card"><ul class="rules">${p.rules.map(r => `<li>${r}</li>`).join('')}</ul></div>
     ${p.tip ? `<div class="tip"><b>Tip for you</b><br>${p.tip}</div>` : ''}
     <h3>Listen and read</h3>
-    <div class="card">${p.s.slice(0, 4).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:18px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${esc(en)}</small></div></div>`).join('')}</div>
+    <div class="card">${p.s.slice(0, 4).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:18px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${enHTML(en)}</small></div></div>`).join('')}</div>
     <div class="row"><button id="start">Practise: 10 exercises</button></div>`;
   $('#start').onclick = () => {
     const ids = shuffle(p.s.map((_, i) => p.id + '-' + i));
@@ -614,7 +634,7 @@ function drill() {
     let g = 0;
     const line = ps.parts.map(x => x.gap ? `<input type="text" class="gap" data-g="${g++}" size="${Math.max(3, x.t.length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="missing word">` : esc(x.t)).join('');
     view.innerHTML = head + `<div class="card"><span class="chip">Fill the gap</span>
-      <p class="prompt" style="font-size:17px;font-weight:500">${esc(s.en)}</p>
+      <p class="prompt" style="font-size:17px;font-weight:500">${enHTML(s.en)}</p>
       <div class="gapline">${line}</div>
       <div class="keys">${['ä', 'ö', 'ü', 'ß'].map(k => `<button class="k" data-act="key" data-k="${k}" aria-label="type ${k}">${k}</button>`).join('')}</div>
       <div class="row"><button id="check">Check</button></div><div id="out"></div></div>`;
@@ -632,7 +652,7 @@ function drill() {
     if (pool.map(x => x.w).join(' ') === words.join(' ')) pool = pool.reverse();
     const picked = [];
     view.innerHTML = head + `<div class="card"><span class="chip">Put the words in order</span>
-      <p class="prompt" style="font-size:17px;font-weight:500">${esc(s.en)}</p>
+      <p class="prompt" style="font-size:17px;font-weight:500">${enHTML(s.en)}</p>
       <div class="tiles ans" id="ansT" aria-label="your sentence"></div><div class="tiles" id="poolT"></div>
       <div class="row"><button id="check" disabled>Check</button><button class="ghost" id="clear">Clear</button></div><div id="out"></div></div>`;
     const paint = () => {
@@ -647,33 +667,35 @@ function drill() {
     $('#check').onclick = () => {
       L.locked = true; $('#clear').disabled = true;
       const user = picked.map(x => x.w).join(' ');
-      const ok = norm(user) === norm(s.de);
-      result(ok, s, ok ? null : user);
+      const hit = [s.de, ...s.alts].find(a => norm(user) === norm(a));
+      result(!!hit, s, hit ? null : user, hit ? 'ok' : 'bad', hit || s.de);
     };
   } else {
     view.innerHTML = head + `<div class="card"><span class="chip">Say it in German</span>
-      <p class="prompt">${esc(s.en)}</p>${answerBox('ans', 'Type or speak the whole sentence…', 2)}
+      <p class="prompt">${enHTML(s.en)}</p>${answerBox('ans', 'Type or speak the whole sentence…', 2)}
       <div class="row"><button id="check">Check</button></div><div id="out"></div></div>`;
     const ta = $('#ans'); ta.focus();
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#check').click(); } });
     $('#check').onclick = () => {
-      const v = judge(ta.value, s.de); ta.readOnly = true;
-      result(v !== 'bad', s, v === 'ok' ? null : ta.value, v);
+      const jb = judgeBest(ta.value, s); ta.readOnly = true;
+      result(jb.v !== 'bad', s, jb.v === 'ok' ? null : ta.value, jb.v, jb.ans);
     };
   }
 }
-function result(ok, s, user, v) {
+function result(ok, s, user, v, ans) {
+  ans = ans || s.de;
   $('#check').disabled = true;
   if (!ok) L.wrong.push(s.id);
-  const d = user && user.trim() ? diff(user, s.de) : null;
+  const d = user && user.trim() ? diff(user, ans) : null;
   const label = ok ? (v === 'case' ? 'Richtig! Remember: nouns start with a capital letter.' : v === 'close' ? 'Almost — check the spelling.' : 'Richtig!') : 'Not quite.';
   $('#out').innerHTML = `<div class="fb ${ok ? (v === 'close' ? 'meh' : 'ok') : 'bad'}">
     <div class="verdict ${ok ? 'ok' : 'bad'}">${esc(label)}</div>
     ${d && !ok ? `<p>${d.user}</p>` : ''}
-    <p class="de">${d ? d.ans : esc(s.de)} ${sayBtn(s.de)}</p>
+    <p class="de">${d ? d.ans : esc(ans)} ${sayBtn(ans)}</p>
+    ${alsoCorrect(s, ans)}
     ${!ok && user && user.trim() ? '<div id="ai"><button class="ghost" id="askai">Is mine also correct? Ask AI</button></div>' : ''}
     </div><div class="row"><button id="next">Next</button></div>`;
-  speak(s.de);
+  speak(ans);
   const ask = $('#askai');
   if (ask) ask.onclick = async () => {
     await askAlt($('#ai'), s, user);

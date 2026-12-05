@@ -1,4 +1,6 @@
 // Course content. Words in [brackets] are the key words a gap drill asks for.
+// Each sentence: [German, English, optional list of other correct German answers].
+// English hints in brackets — (du), (Sie), (female), (male) — are shown as small tags.
 // Every sentence becomes a review card once its pattern is practised.
 window.PATTERNS = [
 {
@@ -15,13 +17,13 @@ window.PATTERNS = [
   tip: 'There is no “-ing” form. “I am living” is just <i>ich wohne</i>, never <i>ich bin wohne</i>.',
   s: [
     ['Ich [wohne] seit drei Jahren in Deutschland.', 'I have been living in Germany for three years.'],
-    ['[Sprichst] du Deutsch?', 'Do you speak German?'],
+    ['[Sprichst] du Deutsch?', 'Do you speak German? (du)'],
     ['Der Bus [fährt] um acht Uhr.', 'The bus leaves at eight o\'clock.'],
     ['Was [kostet] das?', 'What does that cost?'],
     ['Ich [nehme] den Apfelkuchen.', 'I\'ll take the apple cake.'],
     ['Sie [ist] sehr freundlich.', 'She is very friendly.'],
     ['Wir [haben] heute viel zu tun.', 'We have a lot to do today.'],
-    ['Meine Nachbarin [arbeitet] im Krankenhaus.', 'My neighbour works in the hospital.'],
+    ['Meine Nachbarin [arbeitet] im Krankenhaus.', 'My neighbour (female) works in the hospital.', ['Mein Nachbar arbeitet im Krankenhaus.']],
     ['Er [isst] kein Fleisch.', 'He doesn\'t eat meat.'],
     ['Ihr [seid] zu spät.', 'You (all) are late.']
   ]
@@ -47,7 +49,7 @@ window.PATTERNS = [
     ['Leider [habe] ich keine Zeit.', 'Unfortunately I have no time.'],
     ['Nach der Arbeit [gehe] ich einkaufen.', 'After work I go shopping.'],
     ['Am Montag [arbeite] ich von zu Hause.', 'On Monday I work from home.'],
-    ['Dann [nehmen] Sie die zweite Straße links.', 'Then take the second street on the left.']
+    ['Dann [nehmen] Sie die zweite Straße links.', 'Then take the second street on the left. (Sie)']
   ]
 },
 {
@@ -61,14 +63,14 @@ window.PATTERNS = [
     'There is no “do” in German questions: “Do you speak German?” = <i>Sprechen Sie Deutsch?</i>'
   ],
   s: [
-    ['Wo [wohnen] Sie?', 'Where do you live?'],
-    ['[Haben] Sie einen Termin?', 'Do you have an appointment?'],
+    ['Wo [wohnen] Sie?', 'Where do you live? (Sie)'],
+    ['[Haben] Sie einen Termin?', 'Do you have an appointment? (Sie)'],
     ['Wann [kommt] der nächste Zug?', 'When is the next train coming?'],
     ['[Kann] ich mit Karte bezahlen?', 'Can I pay by card?'],
     ['Wie lange [dauert] das?', 'How long does that take?'],
     ['[Gibt] es hier eine Apotheke?', 'Is there a pharmacy here?'],
-    ['Warum [lernst] du Deutsch?', 'Why are you learning German?'],
-    ['Was [machen] Sie beruflich?', 'What do you do for a living?'],
+    ['Warum [lernst] du Deutsch?', 'Why are you learning German? (du)'],
+    ['Was [machen] Sie beruflich?', 'What do you do for a living? (Sie)'],
     ['[Ist] dieser Platz frei?', 'Is this seat free?'],
     ['Wie viel [kostet] die Fahrkarte?', 'How much does the ticket cost?']
   ]
@@ -109,7 +111,7 @@ window.PATTERNS = [
     ['Ich brauche [einen] Termin.', 'I need an appointment.'],
     ['Ich suche [den] Bahnhof.', 'I\'m looking for the station.'],
     ['Wir kaufen [einen] Tisch.', 'We are buying a table.'],
-    ['Hast du [einen] Stift?', 'Do you have a pen?'],
+    ['Hast du [einen] Stift?', 'Do you have a pen? (du)'],
     ['Ich frage [den] Vermieter.', 'I\'ll ask the landlord.'],
     ['Sie nimmt [die] Tasche.', 'She takes the bag.'],
     ['Ich trinke [einen] Tee.', 'I\'ll have a tea.'],
@@ -129,15 +131,15 @@ window.PATTERNS = [
   ],
   tip: 'The end part works like Urdu! <i>“Mujhe kal kaam karna hai”</i> → <i>Ich muss morgen <b>arbeiten</b>.</i> The main verb waits at the end.',
   s: [
-    ['Ich [muss] heute zum Arzt [gehen].', 'I have to go to the doctor today.'],
-    ['[Kannst] du mir [helfen]?', 'Can you help me?'],
+    ['Ich [muss] heute zum Arzt [gehen].', 'I have to go to the doctor today.', ['Ich muss heute zur Ärztin gehen.', 'Heute muss ich zum Arzt gehen.', 'Heute muss ich zur Ärztin gehen.']],
+    ['[Kannst] du mir [helfen]?', 'Can you help me? (du)'],
     ['Wir [wollen] im Sommer in den Urlaub [fahren].', 'We want to go on holiday in summer.'],
-    ['Hier [darf] man nicht [rauchen].', 'You\'re not allowed to smoke here.'],
+    ['Hier [darf] man nicht [rauchen].', 'You\'re not allowed to smoke here.', ['Man darf hier nicht rauchen.', 'Hier dürfen Sie nicht rauchen.', 'Sie dürfen hier nicht rauchen.', 'Hier darfst du nicht rauchen.', 'Du darfst hier nicht rauchen.']],
     ['Ich [möchte] einen Termin [machen].', 'I would like to make an appointment.'],
-    ['Sie [sollen] das Formular [ausfüllen].', 'You are supposed to fill out the form.'],
-    ['[Können] Sie das bitte [wiederholen]?', 'Can you repeat that, please?'],
+    ['Sie [sollen] das Formular [ausfüllen].', 'You are supposed to fill out the form. (Sie)'],
+    ['[Können] Sie das bitte [wiederholen]?', 'Can you repeat that, please? (Sie)', ['Können Sie das wiederholen, bitte?']],
     ['Ich [kann] leider nicht [kommen].', 'Unfortunately I can\'t come.'],
-    ['Du [musst] die Miete bis zum Dritten [bezahlen].', 'You must pay the rent by the third.'],
+    ['Du [musst] die Miete bis zum Dritten [bezahlen].', 'You must pay the rent by the third. (du)'],
     ['Ich [will] besser Deutsch [sprechen].', 'I want to speak better German.']
   ]
 },
@@ -158,7 +160,7 @@ window.PATTERNS = [
     ['Bitte [füllen] Sie dieses Formular [aus].', 'Please fill out this form.'],
     ['Wir [ziehen] nächsten Monat [um].', 'We are moving next month.'],
     ['Ich [stehe] jeden Tag um sechs Uhr [auf].', 'I get up at six o\'clock every day.'],
-    ['[Machst] du bitte das Fenster [zu]?', 'Could you close the window, please?'],
+    ['[Machst] du bitte das Fenster [zu]?', 'Could you close the window, please? (du)', ['Machst du das Fenster bitte zu?']],
     ['Sie [holt] die Kinder um drei Uhr [ab].', 'She picks up the children at three o\'clock.'],
     ['Der Laden [macht] um acht Uhr [auf].', 'The shop opens at eight o\'clock.']
   ]
@@ -177,12 +179,12 @@ window.PATTERNS = [
   s: [
     ['Ich [habe] gestern lange [gearbeitet].', 'I worked late yesterday.'],
     ['Wir [sind] nach Hamburg [gefahren].', 'We went to Hamburg.'],
-    ['[Hast] du schon [gegessen]?', 'Have you eaten yet?'],
+    ['[Hast] du schon [gegessen]?', 'Have you eaten yet? (du)'],
     ['Ich [habe] die Rechnung schon [bezahlt].', 'I have already paid the bill.'],
     ['Sie [ist] zu Hause [geblieben].', 'She stayed at home.'],
     ['Ich [habe] das nicht [verstanden].', 'I didn\'t understand that.'],
     ['Er [hat] mich [angerufen].', 'He called me.'],
-    ['Wann [bist] du nach Deutschland [gekommen]?', 'When did you come to Germany?'],
+    ['Wann [bist] du nach Deutschland [gekommen]?', 'When did you come to Germany? (du)'],
     ['Wir [haben] eine neue Wohnung [gefunden].', 'We found a new apartment.'],
     ['Ich [habe] meinen Schlüssel [vergessen].', 'I forgot my key.']
   ]
@@ -200,10 +202,10 @@ window.PATTERNS = [
   tip: '<i>“Mujhe yeh pasand hai”</i> works exactly like <i>“Das gefällt <b>mir</b>.”</i> — <b>mujhe = mir</b>. Same idea in both languages!',
   s: [
     ['Ich fahre mit [dem] Bus.', 'I go by bus.'],
-    ['Ich gehe [zum] Arzt.', 'I\'m going to the doctor.'],
+    ['Ich gehe [zum] Arzt.', 'I\'m going to the doctor.', ['Ich gehe zur Ärztin.']],
     ['Sie wohnt bei [ihrer] Schwester.', 'She lives with her sister.'],
     ['Ich komme gerade von [der] Arbeit.', 'I\'m just coming from work.'],
-    ['Kannst du [mir] helfen?', 'Can you help me?'],
+    ['Kannst du [mir] helfen?', 'Can you help me? (du)'],
     ['Das Kleid gefällt [mir].', 'I like the dress.'],
     ['Ich danke [Ihnen].', 'Thank you. (polite)'],
     ['Ich wohne seit [einem] Jahr hier.', 'I have been living here for one year.'],
@@ -251,7 +253,7 @@ window.PATTERNS = [
     ['Wenn es [regnet], bleibe ich zu Hause.', 'If it rains, I stay at home.'],
     ['Ich lerne Deutsch, weil ich hier [arbeiten] [möchte].', 'I\'m learning German because I want to work here.'],
     ['Er sagt, dass er krank [ist].', 'He says that he is sick.'],
-    ['Ruf mich an, wenn du Zeit [hast].', 'Call me when you have time.'],
+    ['Ruf mich an, wenn du Zeit [hast].', 'Call me when you have time. (du)'],
     ['Ich weiß nicht, ob der Laden heute offen [ist].', 'I don\'t know if the shop is open today.'],
     ['Sie ist müde, weil sie schlecht geschlafen [hat].', 'She is tired because she slept badly.'],
     ['Ich hoffe, dass ich die Prüfung [bestehe].', 'I hope that I pass the exam.'],
@@ -270,10 +272,10 @@ window.PATTERNS = [
   s: [
     ['Ich freue [mich] auf das Wochenende.', 'I\'m looking forward to the weekend.'],
     ['Wir müssen [uns] beeilen.', 'We have to hurry.'],
-    ['Wie fühlst du [dich]?', 'How do you feel?'],
+    ['Wie fühlst du [dich]?', 'How do you feel? (du)'],
     ['Ich habe [mich] für den Kurs angemeldet.', 'I signed up for the course.'],
     ['Er interessiert [sich] für Fußball.', 'He is interested in football.'],
-    ['Setzen Sie [sich] bitte.', 'Please sit down.'],
+    ['Setzen Sie [sich] bitte.', 'Please sit down. (Sie)', ['Bitte setzen Sie sich.']],
     ['Ich erinnere [mich] nicht.', 'I don\'t remember.'],
     ['Sie ärgert [sich] über den Lärm.', 'She is annoyed about the noise.'],
     ['Ich muss [mich] bei der Stadt ummelden.', 'I have to change my registration with the city.'],
@@ -295,12 +297,12 @@ window.PATTERNS = [
     ['Wir [hatten] keine Zeit.', 'We had no time.'],
     ['Ich [konnte] nicht schlafen.', 'I couldn\'t sleep.'],
     ['Er [musste] lange warten.', 'He had to wait a long time.'],
-    ['Wo [warst] du?', 'Where were you?'],
+    ['Wo [warst] du?', 'Where were you? (du)'],
     ['Das Wetter [war] schön.', 'The weather was nice.'],
     ['Sie [wollte] mich anrufen.', 'She wanted to call me.'],
-    ['[Hattest] du einen schönen Tag?', 'Did you have a nice day?'],
-    ['Früher [durfte] man hier parken.', 'You used to be allowed to park here.'],
-    ['Der Arzt [hatte] heute keinen Termin frei.', 'The doctor had no free appointment today.']
+    ['[Hattest] du einen schönen Tag?', 'Did you have a nice day? (du)'],
+    ['Früher [durfte] man hier parken.', 'You used to be allowed to park here.', ['Früher durften Sie hier parken.', 'Früher durftest du hier parken.', 'Man durfte hier früher parken.']],
+    ['Der Arzt [hatte] heute keinen Termin frei.', 'The doctor (male) had no free appointment today.', ['Die Ärztin hatte heute keinen Termin frei.']]
   ]
 },
 {
@@ -319,9 +321,9 @@ window.PATTERNS = [
     ['Diese Wohnung ist [billiger].', 'This apartment is cheaper.'],
     ['Er ist so alt [wie] ich.', 'He is as old as me.'],
     ['Im Winter ist es hier [kälter] als in meiner Heimat.', 'In winter it is colder here than in my home country.'],
-    ['Das ist der [beste] Bäcker in der Stadt.', 'That is the best baker in town.'],
+    ['Das ist der [beste] Bäcker in der Stadt.', 'That is the best bakery in town.', ['Das ist die beste Bäckerei in der Stadt.']],
     ['Am [liebsten] esse ich Reis.', 'Most of all I like eating rice.'],
-    ['Können Sie bitte [langsamer] sprechen?', 'Can you speak more slowly, please?'],
+    ['Können Sie bitte [langsamer] sprechen?', 'Can you speak more slowly, please? (Sie)', ['Können Sie langsamer sprechen, bitte?']],
     ['Mein Deutsch wird [besser].', 'My German is getting better.'],
     ['Der Zug ist [schneller] als der Bus.', 'The train is faster than the bus.']
   ]
@@ -338,13 +340,13 @@ window.PATTERNS = [
   ],
   tip: 'One “könnten” instead of “können” makes you sound polite instantly — very useful at the Ausländerbehörde.',
   s: [
-    ['[Könnten] Sie mir bitte helfen?', 'Could you please help me?'],
+    ['[Könnten] Sie mir bitte helfen?', 'Could you please help me? (Sie)'],
     ['Ich [hätte] gern ein Brötchen.', 'I would like a bread roll.'],
     ['Ich [würde] gern einen Termin vereinbaren.', 'I would like to arrange an appointment.'],
     ['Wenn ich mehr Zeit [hätte], [würde] ich mehr lernen.', 'If I had more time, I would study more.'],
-    ['[Würden] Sie das bitte langsamer sagen?', 'Would you say that more slowly, please?'],
-    ['An deiner Stelle [würde] ich zum Arzt gehen.', 'In your place I would go to the doctor.'],
-    ['Es [wäre] schön, wenn du kommen könntest.', 'It would be nice if you could come.'],
+    ['[Würden] Sie das bitte langsamer sagen?', 'Would you say that more slowly, please? (Sie)'],
+    ['An deiner Stelle [würde] ich zum Arzt gehen.', 'In your place I would go to the doctor. (du)', ['An deiner Stelle würde ich zur Ärztin gehen.']],
+    ['Es [wäre] schön, wenn du kommen könntest.', 'It would be nice if you could come. (du)'],
     ['[Könnte] ich das Fenster aufmachen?', 'Could I open the window?'],
     ['Ich [hätte] eine Frage.', 'I have a question. (polite)'],
     ['Wir [sollten] früher losfahren.', 'We should leave earlier.']
@@ -361,15 +363,15 @@ window.PATTERNS = [
   ],
   s: [
     ['Das ist die Frau, [die] neben mir wohnt.', 'That is the woman who lives next to me.'],
-    ['Der Arzt, [den] ich kenne, ist sehr gut.', 'The doctor I know is very good.'],
+    ['Der Arzt, [den] ich kenne, ist sehr gut.', 'The doctor (male) I know is very good.', ['Die Ärztin, die ich kenne, ist sehr gut.']],
     ['Das ist das Formular, [das] ich brauche.', 'That is the form that I need.'],
     ['Der Kurs, [der] morgen beginnt, ist voll.', 'The course that starts tomorrow is full.'],
-    ['Wo ist der Brief, [den] du bekommen hast?', 'Where is the letter that you received?'],
+    ['Wo ist der Brief, [den] du bekommen hast?', 'Where is the letter that you received? (du)'],
     ['Ich suche eine Wohnung, [die] nicht zu teuer ist.', 'I\'m looking for an apartment that isn\'t too expensive.'],
     ['Das ist der Mann, mit [dem] ich arbeite.', 'That is the man I work with.'],
-    ['Die Kollegin, [der] ich geholfen habe, ist nett.', 'The colleague I helped is nice.'],
-    ['Das Restaurant, [das] du empfohlen hast, war super.', 'The restaurant you recommended was great.'],
-    ['Kennst du jemanden, [der] gut Deutsch spricht?', 'Do you know someone who speaks German well?']
+    ['Die Kollegin, [der] ich geholfen habe, ist nett.', 'The colleague (female) I helped is nice.', ['Der Kollege, dem ich geholfen habe, ist nett.']],
+    ['Das Restaurant, [das] du empfohlen hast, war super.', 'The restaurant you recommended was great. (du)'],
+    ['Kennst du jemanden, [der] gut Deutsch spricht?', 'Do you know someone who speaks German well? (du)']
   ]
 },
 {
@@ -390,7 +392,7 @@ window.PATTERNS = [
     ['Ich habe wenig Zeit, trotzdem [lerne] ich jeden Tag.', 'I have little time, but I still study every day.'],
     ['Ich lerne Deutsch, um eine Arbeit zu [finden].', 'I\'m learning German in order to find a job.'],
     ['Ich gehe zur Apotheke, um Medikamente zu [kaufen].', 'I\'m going to the pharmacy to buy medicine.'],
-    ['Ich habe vergessen, dich [anzurufen].', 'I forgot to call you.'],
+    ['Ich habe vergessen, dich [anzurufen].', 'I forgot to call you. (du)'],
     ['Es ist wichtig, pünktlich zu [sein].', 'It is important to be on time.']
   ]
 },
@@ -411,7 +413,7 @@ window.PATTERNS = [
     ['Der Antrag [wurde] [abgelehnt].', 'The application was rejected.'],
     ['Das Paket [wurde] gestern [geliefert].', 'The parcel was delivered yesterday.'],
     ['Die Rechnung [muss] bis Freitag [bezahlt] werden.', 'The bill must be paid by Friday.'],
-    ['Ihr Antrag [wird] [bearbeitet].', 'Your application is being processed.'],
+    ['Ihr Antrag [wird] [bearbeitet].', 'Your application is being processed. (Sie)'],
     ['Die Kinder [werden] um drei Uhr [abgeholt].', 'The children are picked up at three o\'clock.'],
     ['Das Formular [muss] [unterschrieben] werden.', 'The form must be signed.'],
     ['Der Termin [wurde] [verschoben].', 'The appointment was postponed.']
