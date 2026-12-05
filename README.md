@@ -4,7 +4,7 @@ A personal German learning app (A1 → B1) for daily life in Germany. It works o
 
 **Daily routine (~30 min)**
 1. **Review**: spaced-repetition sentence cards. Read the English, then say or type the German.
-2. **Grammar**: 18 patterns from verb endings to the passive, each with rules, Urdu-speaker tips and 10 exercises.
+2. **Grammar**: 18 patterns from verb endings to the passive, each with rules, Urdu-speaker tips, two rounds of 10 sentences, and unlimited new sentences from Gemini ("More practice").
 3. **Write**: writing tasks for daily life and the B1 exam. LanguageTool and Gemini (free tier) correct and explain your mistakes. Corrected sentences become review cards.
 
 **Setup**

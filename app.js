@@ -61,12 +61,12 @@ function card(id) {
   const c = S.custom.find(c => c.id === id);
   return c ? { id, de: c.de, en: c.en, src: c.src, alts: [] } : null;
 }
-function addCustom(de, en, src) {
+function addCustom(de, en, src, words) {
   de = String(de || '').trim(); en = String(en || '').trim();
   if (!de || !en) return false;
   if (S.custom.some(c => norm(c.de) === norm(de))) return false;
   const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  S.custom.push({ id, de, en, src });
+  S.custom.push(Object.assign({ id, de, en, src }, Array.isArray(words) && words.length ? { words } : {}));
   S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: Date.now(), last: Date.now() };
   save(); return true;
 }
@@ -144,13 +144,13 @@ function wordsFor(id) {
   return c && Array.isArray(c.words) ? c.words : null;
 }
 const wordList = ws => `<ul class="wl">${ws.map(([en, de]) => `<li><span>${esc(en)}</span><b lang="de">${esc(de)}</b></li>`).join('')}</ul>`;
-function wordHelp(id) {
-  const ws = wordsFor(id);
+function wordHelp(id, given) {
+  const ws = given && given.length ? given : wordsFor(id);
   return `<details class="wordhelp" id="wh"><summary>Word help <small>— only if you need it</small></summary>
     <div class="whbody">${ws ? wordList(ws) + '<p class="muted" style="font-size:14px">Dictionary forms only. You add the endings, the case and the word order.</p>' : `<button class="ghost" data-act="aiwords" data-id="${esc(id)}">Get the words from Gemini</button>`}</div></details>`;
 }
 async function aiWords(b) {
-  const c = card(b.dataset.id); if (!c) return;
+  const c = card(b.dataset.id) || (L && L.items.map(x => x.s).find(x => x && x.id === b.dataset.id)); if (!c) return;
   const box = b.parentElement; box.innerHTML = '<p><span class="spin"></span> Getting the words…</p>';
   try {
     const r = await gemini(`You help a German learner (A1–A2) translate this English sentence themselves: "${c.en}". The correct German is: "${c.de}".
@@ -158,7 +158,7 @@ List the content words they need as dictionary forms only: verbs as infinitive (
 Reply ONLY with JSON: {"words": [["English word", "German dictionary form"]]}`);
     const ws = (Array.isArray(r.words) ? r.words : []).filter(x => Array.isArray(x) && x.length >= 2).map(x => [String(x[0]), String(x[1])]);
     if (!ws.length) throw new Error('No words came back. Try again.');
-    const cc = S.custom.find(x => x.id === c.id); if (cc) { cc.words = ws; save(); }
+    const cc = S.custom.find(x => x.id === c.id); if (cc) { cc.words = ws; save(); } else c.words = ws;
     box.innerHTML = wordList(ws);
   } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>${e.nokey ? '<a href="#settings">Open Settings</a>' : ''}`; }
 }
@@ -328,7 +328,10 @@ function mergeStates(a, b) {
   (b.custom || []).forEach(c => { if (!ids.has(c.id)) { base.custom.push(c); ids.add(c.id); } });
   for (const [id, pb] of Object.entries(b.patterns || {})) {
     const pa = base.patterns[id];
-    base.patterns[id] = pa ? { done: !!(pa.done || pb.done), best: Math.max(pa.best || 0, pb.best || 0), times: Math.max(pa.times || 0, pb.times || 0), at: Math.max(pa.at || 0, pb.at || 0) } : pb;
+    if (!pa) { base.patterns[id] = pb; continue; }
+    const rounds = Object.assign({}, pa.rounds || {});
+    for (const [k, rb] of Object.entries(pb.rounds || {})) { const ra = rounds[k]; rounds[k] = ra ? { done: !!(ra.done || rb.done), best: Math.max(ra.best || 0, rb.best || 0), at: Math.max(ra.at || 0, rb.at || 0) } : rb; }
+    base.patterns[id] = { done: !!(pa.done || pb.done), best: Math.max(pa.best || 0, pb.best || 0), times: Math.max(pa.times || 0, pb.times || 0), at: Math.max(pa.at || 0, pb.at || 0), rounds };
   }
   for (const [d, kb] of Object.entries(b.days || {})) {
     const ka = base.days[d] || (base.days[d] = {});
@@ -446,6 +449,9 @@ ACT.mic = b => { const f = $('#' + b.dataset.for); if (f) listen(f, b); };
 ACT.go = b => { location.hash = b.dataset.to; };
 ACT.rules = b => openRules(b.dataset.p, b);
 ACT.aiwords = aiWords;
+ACT.round = b => startRound(pat(b.dataset.p), +b.dataset.r);
+ACT.aipractice = b => startPractice(pat(b.dataset.p));
+ACT.relesson = b => { if (location.hash === '#lesson-' + b.dataset.p) { lesson(b.dataset.p); scrollTo(0, 0); } else location.hash = 'lesson-' + b.dataset.p; };
 
 /* ---------- rules panel: the pattern's rules, available during every exercise ---------- */
 const BOOK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>';
@@ -499,7 +505,7 @@ function home() {
   const due = dueIds().length, t = S.days[today()] || {};
   const done = PATTERNS.filter(p => S.patterns[p.id] && S.patterns[p.id].done).length;
   const known = Object.values(S.cards).filter(c => c.reps >= 2).length;
-  const np = nextPattern(); const task = TASKS[taskOfDay()];
+  const ns = nextStep(); const task = TASKS[taskOfDay()];
   const total = Object.keys(S.cards).length;
   view.innerHTML = `
     <h2>${greeting()}</h2>
@@ -512,9 +518,9 @@ function home() {
     <a class="step ${total && !due ? 'done' : ''}" href="#review">
       <span class="n">${total && !due ? '✓' : 1}</span>
       <div><b>Review</b><small>${total ? (due ? due + ' sentences waiting — say them in German' : 'All done for now. Well done!') : 'Cards appear after your first pattern'}</small></div><span class="go">›</span></a>
-    <a class="step ${t.les ? 'done' : ''}" href="${np ? '#lesson-' + np.id : '#grammar'}">
+    <a class="step ${t.les ? 'done' : ''}" href="${ns ? '#lesson-' + ns.p.id : '#grammar'}">
       <span class="n">${t.les ? '✓' : 2}</span>
-      <div><b>Grammar</b><small>${np ? 'Pattern ' + (PATTERNS.indexOf(np) + 1) + ': ' + esc(np.title) : 'All patterns done — repeat the hard ones'}</small></div><span class="go">›</span></a>
+      <div><b>Grammar</b><small>${ns ? 'Pattern ' + (PATTERNS.indexOf(ns.p) + 1) + ': ' + esc(ns.p.title) + ' · Round ' + ns.r : 'All done — use More practice on the hard ones'}</small></div><span class="go">›</span></a>
     <a class="step ${t.wr ? 'done' : ''}" href="#write">
       <span class="n">${t.wr ? '✓' : 3}</span>
       <div><b>Write</b><small>${esc(task.t)}</small></div><span class="go">›</span></a>
@@ -541,7 +547,7 @@ function review() {
     return;
   }
   const id = R.queue[R.i], c = card(id);
-  const from = SENT[id] ? 'Pattern ' + SENT[id].pnum + ' · ' + pat(SENT[id].pid).title : c.src === 'ask' ? 'You asked' : 'From your writing';
+  const from = SENT[id] ? 'Pattern ' + SENT[id].pnum + ' · ' + pat(SENT[id].pid).title : c.src === 'ask' ? 'You asked' : c.src === 'practice' ? 'Extra practice' : 'From your writing';
   view.innerHTML = `
     <div class="bar" aria-label="progress"><i style="width:${Math.round(R.i / R.queue.length * 100)}%"></i></div>
     <p class="muted">${R.i + 1} of ${R.queue.length}</p>
@@ -618,15 +624,40 @@ Reply ONLY with JSON: {"correct": true|false, "explanation": "1–3 short senten
 }
 
 /* ================= GRAMMAR LIST ================= */
+const ROUND = 10;
+const roundsOf = p => Math.ceil(p.s.length / ROUND);
+// pattern progress, with rounds (older progress counts as round 1)
+function pst(pid) {
+  const st = S.patterns[pid];
+  if (!st) return { done: false, best: 0, times: 0, rounds: {} };
+  if (!st.rounds) st.rounds = (st.done || st.best) ? { 1: { done: !!st.done, best: st.best || 0, at: st.at || 0 } } : {};
+  return st;
+}
+const roundDone = (pid, r) => !!(pst(pid).rounds[r] && pst(pid).rounds[r].done);
+// what to practise next: round 2 of yesterday's pattern first, then a new pattern
+function nextStep() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  for (const p of PATTERNS) {
+    const r1 = pst(p.id).rounds[1];
+    if (r1 && r1.done && !roundDone(p.id, 2) && (r1.at || 0) < start.getTime()) return { p, r: 2 };
+  }
+  const np = nextPattern(); if (np) return { p: np, r: 1 };
+  const p2 = PATTERNS.find(p => !roundDone(p.id, 2));
+  return p2 ? { p: p2, r: 2 } : null;
+}
+function roundLabel(pid) {
+  const p = pat(pid);
+  return Array.from({ length: roundsOf(p) }, (_, k) => 'Round ' + (k + 1) + (roundDone(pid, k + 1) ? ' ✓' : '')).join(' · ');
+}
 function grammar() {
   const np = nextPattern();
   view.innerHTML = `<h2>Grammar path</h2>
-    <p class="muted">18 patterns from A1 to B1, in the order that unlocks sentence-making fastest. Do one a day. Any pattern can be repeated.</p>
+    <p class="muted">18 patterns from A1 to B1, in the order that unlocks sentence-making fastest. Each pattern has 2 rounds of 10 sentences, plus unlimited new sentences from Gemini.</p>
     <div class="card plist">${PATTERNS.map((p, i) => {
       const st = S.patterns[p.id];
       const cls = st && st.done ? 'done' : p === np ? 'next' : '';
       return `<a href="#lesson-${p.id}"><span class="num ${cls}">${st && st.done ? '✓' : i + 1}</span>
-        <div><b>${esc(p.title)}</b><small>${esc(p.goal)}${st ? ' · best ' + Math.round(st.best * 100) + '%' : ''}</small></div>
+        <div><b>${esc(p.title)}</b><small>${esc(p.goal)}</small>${st ? `<small class="ok">${esc(roundLabel(p.id))}</small>` : ''}</div>
         <span class="chip ${p.lvl}">${p.lvl}</span></a>`;
     }).join('')}</div>`;
 }
@@ -635,8 +666,9 @@ function grammar() {
 let L = null;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function lesson(pid) {
-  const p = pat(pid), num = PATTERNS.indexOf(p) + 1;
-  L = { pid, i: 0, wrong: [], items: [] };
+  const p = pat(pid), num = PATTERNS.indexOf(p) + 1, st = pst(pid), ns = nextStep();
+  const rec = ns && ns.p === p ? ns.r : (roundDone(pid, 1) ? (roundDone(pid, 2) ? 0 : 2) : 1);
+  L = null;
   view.innerHTML = `
     <p><a href="#grammar" class="muted">‹ All patterns</a></p>
     <span class="chip ${p.lvl}">Pattern ${num} · ${p.lvl}</span>
@@ -646,21 +678,63 @@ function lesson(pid) {
     ${p.tip ? `<div class="tip"><b>Tip for you</b><br>${p.tip}</div>` : ''}
     <h3>Listen and read</h3>
     <div class="card">${p.s.slice(0, 4).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:18px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${enHTML(en)}</small></div></div>`).join('')}</div>
-    <div class="row"><button id="start">${S.settings.drill === 'mixed' ? 'Practise: 10 exercises' : 'Practise: write 10 sentences'}</button></div>
-    <p class="muted" style="text-align:center">${S.settings.drill === 'mixed' ? 'Mixed mode: gaps, word order and full sentences.' : 'You write every sentence yourself. Word help is there if you need it.'}</p>`;
-  $('#start').onclick = () => {
-    const ids = shuffle(p.s.map((_, i) => p.id + '-' + i));
-    L.items = ids.map((id, k) => ({ id, type: S.settings.drill === 'mixed' ? (k < 4 ? 'gap' : k < 7 ? 'order' : 'tr') : 'tr' }));
+    <h3>Practise</h3>
+    <div class="rounds">
+      ${Array.from({ length: roundsOf(p) }, (_, k) => {
+        const r = k + 1, rs = st.rounds[r];
+        return `<button class="${r === rec ? '' : 'ghost'}" data-act="round" data-p="${p.id}" data-r="${r}">
+          <span>Round ${r}${rs && rs.done ? ' ✓' : ''}</span><small>Sentences ${k * ROUND + 1}–${Math.min(p.s.length, r * ROUND)}${rs ? ' · best ' + Math.round(rs.best * 100) + '%' : ''}</small></button>`;
+      }).join('')}
+      <button class="${rec === 0 ? '' : 'ghost'}" data-act="aipractice" data-p="${p.id}"><span>More practice</span><small>10 new sentences from Gemini</small></button>
+    </div>
+    <p class="muted">${S.settings.drill === 'mixed' ? 'Mixed mode: gaps, word order and full sentences.' : 'You write every sentence yourself. Word help is there if you need it.'} Do Round 2 the day after Round 1 — the review in between makes it stick.</p>`;
+}
+function startRound(p, r) {
+  const idx = []; for (let i = (r - 1) * ROUND; i < Math.min(p.s.length, r * ROUND); i++) idx.push(i);
+  const ids = shuffle(idx.map(i => p.id + '-' + i));
+  L = { pid: p.id, round: r, i: 0, wrong: [], items: ids.map((id, k) => ({ id, type: S.settings.drill === 'mixed' ? (k < 4 ? 'gap' : k < 7 ? 'order' : 'tr') : 'tr' })) };
+  drill();
+}
+const TOPICS = ['doctor and pharmacy', 'Ausländerbehörde and Bürgeramt', 'landlord, apartment and neighbours', 'supermarket and shopping', 'work and colleagues', 'bus, train and travel', 'family and children', 'weather and free time', 'bank and post office', 'restaurant and café', 'German course and school', 'phone calls and appointments'];
+async function startPractice(p) {
+  view.innerHTML = `<p><a href="#lesson-${p.id}" data-act="relesson" data-p="${p.id}" class="muted">‹ ${esc(p.title)}</a></p>
+    <div class="card"><p><span class="spin"></span> Gemini is writing 10 new sentences with “${esc(p.title)}”…</p></div>`;
+  try {
+    const topics = shuffle(TOPICS).slice(0, 4).join(', ');
+    const rules = p.rules.map(r => r.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).join(' / ');
+    const r = await gemini(`${TEACHER()}
+Create 10 NEW practice sentences for the German grammar pattern "${p.title}" (level ${p.lvl}). The rules: ${rules}
+Requirements:
+- Every sentence clearly uses this pattern. Natural, 100% correct, everyday German for an adult living in Germany. Topics: ${topics}.
+- Level ${p.lvl === 'B1' ? 'B1' : 'A2'}, 5–12 words, common vocabulary. All 10 different from each other and from these: ${p.s.map(x => parse(x[0]).text).join(' | ')}
+- Use the usual short forms (zum, zur, im, am, beim, ins) wherever a German would.
+- "de" is plain German only, never with tags or brackets.
+- "en": natural, idiomatic English as an English speaker would say it, NOT a word-for-word translation (keep normal English word order). If the German uses du, end the English with " (du)"; if it uses Sie as polite you, end with " (Sie)". If the gender of a person is not clear in English (neighbour, doctor, colleague, friend, teacher…), put "(female)" or "(male)" right after that word.
+- "alts": only other translations a German teacher would mark fully correct in standard written German (for example time or place first), at most 2. Keep the same sentence type: a question stays a real German question (verb first or W-word first), a request stays a request. If unsure, leave it empty.
+- "words": the content words as [English, German dictionary form] pairs, in English sentence order: verbs as infinitive (separable verbs joined, reflexive with sich), nouns with der/die/das, adjectives in base form. No conjugated forms, no articles, no personal pronouns.
+Reply ONLY with JSON: {"sentences":[{"de":"…","en":"…","alts":["…"],"words":[["…","…"]]}]}`);
+    const clean = t => String(t).replace(/\s*\((du|Sie|female|male)\)/g, '').trim();
+    const list = (Array.isArray(r.sentences) ? r.sentences : []).filter(x => x && typeof x.de === 'string' && typeof x.en === 'string' && x.de.trim() && x.en.trim()).slice(0, 10);
+    if (list.length < 5) throw new Error('Gemini did not send enough sentences. Try again.');
+    L = { pid: p.id, round: 'ai', i: 0, wrong: [], items: list.map((x, k) => ({ type: 'tr', s: {
+      id: 'ai-' + k, pid: p.id, de: clean(x.de), raw: clean(x.de), en: x.en.trim(),
+      alts: (Array.isArray(x.alts) ? x.alts : []).filter(a => typeof a === 'string' && a.trim()).map(clean).filter(a => a !== clean(x.de)).slice(0, 2),
+      words: (Array.isArray(x.words) ? x.words : []).filter(w => Array.isArray(w) && w.length >= 2).map(w => [String(w[0]), String(w[1])])
+    } })) };
     drill();
-  };
+  } catch (e) {
+    view.innerHTML = `<p><a href="#lesson-${p.id}" data-act="relesson" data-p="${p.id}" class="muted">‹ ${esc(p.title)}</a></p>
+      <div class="card"><p class="bad">${esc(e.message)}</p>${e.nokey ? '<a href="#settings">Open Settings</a>' : ''}
+      <div class="row"><button data-act="aipractice" data-p="${p.id}">Try again</button></div></div>`;
+  }
 }
 function drill() {
   const p = pat(L.pid);
   if (L.i >= L.items.length) return lessonEnd();
-  const it = L.items[L.i], s = SENT[it.id], ps = parse(s.raw);
-  const head = `<p><a href="#lesson-${p.id}" class="muted">‹ ${esc(p.title)}</a></p>
+  const it = L.items[L.i], s = it.s || SENT[it.id], ps = parse(s.raw || s.de);
+  const head = `<p><a href="#lesson-${p.id}" data-act="relesson" data-p="${p.id}" class="muted">‹ ${esc(p.title)}</a></p>
     <div class="bar"><i style="width:${Math.round(L.i / L.items.length * 100)}%"></i></div>
-    <div class="toprow"><p class="muted">${L.i + 1} of ${L.items.length}</p>${rulesBtn(p.id)}</div>`;
+    <div class="toprow"><p class="muted">${L.round === 'ai' ? 'Extra practice · ' : 'Round ' + L.round + ' · '}${L.i + 1} of ${L.items.length}</p>${rulesBtn(p.id)}</div>`;
   if (it.type === 'gap') {
     let g = 0;
     const line = ps.parts.map(x => x.gap ? `<input type="text" class="gap" data-g="${g++}" size="${Math.max(3, x.t.length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="missing word">` : esc(x.t)).join('');
@@ -703,7 +777,7 @@ function drill() {
     };
   } else {
     view.innerHTML = head + `<div class="card"><span class="chip">Say it in German</span>
-      <p class="prompt">${enHTML(s.en)}</p>${wordHelp(s.id)}${answerBox('ans', 'Write the whole sentence in German…', 2)}
+      <p class="prompt">${enHTML(s.en)}</p>${wordHelp(s.id, s.words)}${answerBox('ans', 'Write the whole sentence in German…', 2)}
       <div class="row"><button id="check">Check</button></div><div id="out"></div></div>`;
     const ta = $('#ans'); ta.focus();
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#check').click(); } });
@@ -737,26 +811,47 @@ function result(ok, s, user, v, ans) {
   $('#out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 function lessonEnd() {
-  const p = pat(L.pid), n = L.items.length, right = n - new Set(L.wrong).size, score = right / n;
-  const st = S.patterns[p.id] || { done: false, best: 0, times: 0 };
-  st.best = Math.max(st.best, score); st.times++; st.at = Date.now();
-  if (score >= 0.6) st.done = true;
+  if (L.round === 'ai') return practiceEnd();
+  const p = pat(L.pid), r = L.round, n = L.items.length, wrong = new Set(L.wrong), right = n - wrong.size, score = right / n;
+  const st = pst(p.id);
+  const rs = st.rounds[r] || (st.rounds[r] = { done: false, best: 0, at: 0 });
+  rs.best = Math.max(rs.best || 0, score); rs.at = Date.now(); if (score >= 0.6) rs.done = true;
+  st.best = Math.max(st.best || 0, score); st.times = (st.times || 0) + 1; st.at = Date.now();
+  st.done = Object.values(st.rounds).some(x => x.done);
   S.patterns[p.id] = st;
   let added = 0;
-  p.s.forEach((_, i) => {
-    const id = p.id + '-' + i;
-    if (!S.cards[id]) { S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: L.wrong.includes(id) ? Date.now() : Date.now() + DAY - 3 * 3600e3, last: Date.now() }; added++; }
-    else if (L.wrong.includes(id)) { S.cards[id].due = Math.min(S.cards[id].due, Date.now()); S.cards[id].last = Date.now(); }
+  L.items.forEach(({ id }) => {
+    if (!S.cards[id]) { S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: wrong.has(id) ? Date.now() : Date.now() + DAY - 3 * 3600e3, last: Date.now() }; added++; }
+    else if (wrong.has(id)) { S.cards[id].due = Math.min(S.cards[id].due, Date.now()); S.cards[id].last = Date.now(); }
   });
   save(); mark('les');
-  const next = PATTERNS[PATTERNS.indexOf(p) + 1];
-  view.innerHTML = `<h2>${score >= 0.8 ? 'Sehr gut!' : score >= 0.6 ? 'Gut gemacht!' : 'Keep going!'}</h2>
+  const next = PATTERNS[PATTERNS.indexOf(p) + 1], pass = score >= 0.6, more = r < roundsOf(p);
+  view.innerHTML = `<h2>${score >= 0.8 ? 'Sehr gut!' : pass ? 'Gut gemacht!' : 'Keep going!'}</h2>
+    <div class="card"><p><b>${right} of ${n}</b> correct in Round ${r}.</p>
+    <p>${added ? added + ' sentences were added to your review. ' : ''}${wrong.size ? 'The ones you missed come back in Review today.' : 'They come back tomorrow.'}</p>
+    ${!pass ? '<p>Open 📖 Rules once more and try again — 6 of 10 completes the round.</p>' : more ? `<p>Round ${r + 1} has 10 new sentences with this pattern. Best time: tomorrow, after your review.</p>` : '<p>Pattern finished. Want more? Gemini can write new sentences for you any time.</p>'}
+    <div class="row">
+      ${!pass ? `<button data-act="round" data-p="${p.id}" data-r="${r}">Try Round ${r} again</button>`
+        : `<button data-act="go" data-to="write">Now write with it</button>`}
+      ${pass && more ? `<button class="ghost" data-act="round" data-p="${p.id}" data-r="${r + 1}">Round ${r + 1} now</button>` : ''}
+      ${pass && !more ? `<button class="ghost" data-act="aipractice" data-p="${p.id}">More practice</button>` : ''}
+      ${pass && next ? `<button class="ghost" data-act="go" data-to="lesson-${next.id}">Next pattern</button>` : ''}
+    </div></div>`;
+}
+function practiceEnd() {
+  const p = pat(L.pid), n = L.items.length, wrong = new Set(L.wrong), right = n - wrong.size;
+  let added = 0;
+  L.items.forEach(({ s }) => { if (wrong.has(s.id) && addCustom(s.de, s.en, 'practice', s.words)) added++; });
+  mark('les');
+  const rest = L.items.filter(({ s }) => !wrong.has(s.id));
+  view.innerHTML = `<h2>${right / n >= 0.8 ? 'Sehr gut!' : 'Gut gemacht!'}</h2>
     <div class="card"><p><b>${right} of ${n}</b> correct.</p>
-    <p>${added ? added + ' sentences were added to your review. ' : ''}${L.wrong.length ? 'The ones you missed come back in Review today.' : 'They come back tomorrow.'}</p>
-    ${score < 0.6 ? '<p>Read the rules once more and try again — 6 of 10 unlocks the next pattern.</p>' : ''}
-    <div class="row">${score < 0.6 ? `<button data-act="go" data-to="lesson-${p.id}">Try again</button>` : `<button data-act="go" data-to="write">Now write with it</button>`}
-    ${next ? `<button class="ghost" data-act="go" data-to="lesson-${next.id}">Next pattern</button>` : ''}</div></div>`;
-  if (location.hash === '#lesson-' + p.id) history.replaceState(null, '', '#grammar');
+    <p>${added ? added + ' sentences you missed were added to your review.' : 'No mistakes to review.'}</p>
+    <div class="row"><button data-act="aipractice" data-p="${p.id}">10 more sentences</button>
+    ${rest.length ? `<button class="ghost" id="addrest">Add the other ${rest.length} to review too</button>` : ''}
+    <button class="ghost" data-act="relesson" data-p="${p.id}">Back to the pattern</button></div></div>`;
+  const ar = $('#addrest');
+  if (ar) ar.onclick = () => { let k = 0; rest.forEach(({ s }) => { if (addCustom(s.de, s.en, 'practice', s.words)) k++; }); toast(k + ' sentences added to review'); ar.disabled = true; };
 }
 
 /* ================= WRITE ================= */

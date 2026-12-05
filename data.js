@@ -25,7 +25,17 @@ window.PATTERNS = [
     ['Wir [haben] heute viel zu tun.', 'We have a lot to do today.'],
     ['Meine Nachbarin [arbeitet] im Krankenhaus.', 'My neighbour (female) works in the hospital.', ['Mein Nachbar arbeitet im Krankenhaus.']],
     ['Er [isst] kein Fleisch.', 'He doesn\'t eat meat.'],
-    ['Ihr [seid] zu spät.', 'You (all) are late.']
+    ['Ihr [seid] zu spät.', 'You (all) are late.'],
+    ['Wir [wohnen] in einer kleinen Wohnung.', 'We live in a small apartment.'],
+    ['Was [machst] du heute Abend?', 'What are you doing this evening? (du)'],
+    ['Meine Tochter [spielt] gern Fußball.', 'My daughter likes playing football.'],
+    ['Er [fährt] jeden Tag mit dem Fahrrad zur Arbeit.', 'He goes to work by bike every day.', ['Jeden Tag fährt er mit dem Fahrrad zur Arbeit.']],
+    ['Ich [spreche] ein bisschen Deutsch.', 'I speak a little German.'],
+    ['[Siehst] du den Bus?', 'Do you see the bus? (du)'],
+    ['Das Brot [kostet] zwei Euro.', 'The bread costs two euros.'],
+    ['Die Kinder [sind] in der Schule.', 'The children are at school.'],
+    ['Wie [heißt] du?', 'What is your name? (du)'],
+    ['Wie lange [wartest] du schon?', 'How long have you been waiting? (du)']
   ]
 },
 {
@@ -49,7 +59,17 @@ window.PATTERNS = [
     ['Leider [habe] ich keine Zeit.', 'Unfortunately I have no time.'],
     ['Nach der Arbeit [gehe] ich einkaufen.', 'After work I go shopping.'],
     ['Am Montag [arbeite] ich von zu Hause.', 'On Monday I work from home.'],
-    ['Dann [nehmen] Sie die zweite Straße links.', 'Then take the second street on the left. (Sie)']
+    ['Dann [nehmen] Sie die zweite Straße links.', 'Then take the second street on the left. (Sie)'],
+    ['Heute Abend [koche] ich Reis mit Gemüse.', 'This evening I\'m cooking rice with vegetables.'],
+    ['Manchmal [vergesse] ich die Wörter.', 'Sometimes I forget the words.', ['Ich vergesse manchmal die Wörter.']],
+    ['In Deutschland [gibt] es viele Regeln.', 'In Germany there are many rules.'],
+    ['Am Abend [trinken] wir oft Tee.', 'In the evening we often drink tea.', ['Abends trinken wir oft Tee.']],
+    ['Danach [gehe] ich nach Hause.', 'After that I go home.'],
+    ['Zum Glück [ist] der Arzt heute da.', 'Luckily the doctor (male) is here today.', ['Zum Glück ist die Ärztin heute da.']],
+    ['Im Supermarkt [kaufe] ich Milch und Brot.', 'At the supermarket I buy milk and bread.'],
+    ['Vielleicht [regnet] es morgen.', 'Maybe it will rain tomorrow.', ['Morgen regnet es vielleicht.']],
+    ['Seit Januar [lerne] ich jeden Tag Deutsch.', 'Since January I have been learning German every day.'],
+    ['Am Freitag [habe] ich frei.', 'On Friday I have the day off.']
   ]
 },
 {
@@ -72,7 +92,17 @@ window.PATTERNS = [
     ['Warum [lernst] du Deutsch?', 'Why are you learning German? (du)'],
     ['Was [machen] Sie beruflich?', 'What do you do for a living? (Sie)'],
     ['[Ist] dieser Platz frei?', 'Is this seat free?'],
-    ['Wie viel [kostet] die Fahrkarte?', 'How much does the ticket cost?']
+    ['Wie viel [kostet] die Fahrkarte?', 'How much does the ticket cost?'],
+    ['Wo [ist] die Toilette?', 'Where is the toilet?'],
+    ['[Sprechen] Sie Englisch?', 'Do you speak English? (Sie)'],
+    ['Wann [hat] die Praxis geöffnet?', 'When is the doctor\'s practice open?', ['Wann ist die Praxis geöffnet?', 'Wann ist die Praxis offen?']],
+    ['Woher [kommst] du?', 'Where are you from? (du)'],
+    ['Welcher Bus [fährt] zum Bahnhof?', 'Which bus goes to the station?'],
+    ['[Brauchen] Sie eine Tüte?', 'Do you need a bag? (Sie)'],
+    ['Wer [ist] das?', 'Who is that?'],
+    ['Wie [geht] es Ihnen?', 'How are you? (Sie)'],
+    ['[Darf] ich hier parken?', 'May I park here?'],
+    ['Um wie viel Uhr [beginnt] der Termin?', 'At what time does the appointment start?', ['Wann beginnt der Termin?']]
   ]
 },
 {
@@ -94,7 +124,17 @@ window.PATTERNS = [
     ['Ich trinke [keinen] Kaffee.', 'I don\'t drink coffee.'],
     ['Das Essen ist [nicht] scharf.', 'The food is not spicy.'],
     ['Sie haben [keine] Kinder.', 'They have no children.'],
-    ['Ich bin [nicht] müde.', 'I\'m not tired.']
+    ['Ich bin [nicht] müde.', 'I\'m not tired.'],
+    ['Ich habe [keinen] Hunger.', 'I\'m not hungry.'],
+    ['Der Bus kommt heute [nicht].', 'The bus isn\'t coming today.', ['Heute kommt der Bus nicht.']],
+    ['Wir haben [kein] Brot mehr.', 'We have no bread left.'],
+    ['Das ist [nicht] richtig.', 'That is not correct.'],
+    ['Sie spricht [kein] Deutsch.', 'She doesn\'t speak German.'],
+    ['Das Geschäft ist sonntags [nicht] geöffnet.', 'The shop isn\'t open on Sundays.', ['Sonntags ist das Geschäft nicht geöffnet.', 'Das Geschäft ist sonntags nicht offen.']],
+    ['Es gibt [keine] Termine mehr.', 'There are no appointments left.'],
+    ['Mein Handy funktioniert [nicht].', 'My phone isn\'t working.'],
+    ['Wir brauchen [keinen] Termin.', 'We don\'t need an appointment.'],
+    ['Das Wasser ist [nicht] warm.', 'The water isn\'t warm.']
   ]
 },
 {
@@ -117,7 +157,17 @@ window.PATTERNS = [
     ['Ich trinke [einen] Tee.', 'I\'ll have a tea.'],
     ['Er hat [einen] Bruder und [eine] Schwester.', 'He has a brother and a sister.'],
     ['Wir haben [das] Formular schon.', 'We already have the form.'],
-    ['Ich brauche [den] Schlüssel.', 'I need the key.']
+    ['Ich brauche [den] Schlüssel.', 'I need the key.'],
+    ['Ich suche [einen] Job.', 'I\'m looking for a job.', ['Ich suche eine Arbeit.', 'Ich suche eine Stelle.']],
+    ['Wir brauchen [einen] Kühlschrank.', 'We need a fridge.'],
+    ['Kennst du [den] Mann?', 'Do you know the man? (du)'],
+    ['Ich esse [einen] Apfel.', 'I\'m eating an apple.'],
+    ['Hast du [einen] Moment Zeit?', 'Do you have a moment? (du)', ['Hast du einen Moment?']],
+    ['Er kauft [einen] Fernseher.', 'He is buying a TV.'],
+    ['Es gibt [einen] Park in der Nähe.', 'There is a park nearby.', ['In der Nähe gibt es einen Park.']],
+    ['Sie hat [einen] Sohn.', 'She has a son.'],
+    ['Wir bezahlen [die] Rechnung.', 'We pay the bill.'],
+    ['Ich brauche [einen] Arzttermin.', 'I need a doctor\'s appointment.', ['Ich brauche einen Termin beim Arzt.', 'Ich brauche einen Termin bei der Ärztin.']]
   ]
 },
 {
@@ -140,7 +190,17 @@ window.PATTERNS = [
     ['[Können] Sie das bitte [wiederholen]?', 'Can you repeat that, please? (Sie)', ['Können Sie das wiederholen, bitte?']],
     ['Ich [kann] leider nicht [kommen].', 'Unfortunately I can\'t come.'],
     ['Du [musst] die Miete bis zum Dritten [bezahlen].', 'You must pay the rent by the third. (du)'],
-    ['Ich [will] besser Deutsch [sprechen].', 'I want to speak better German.']
+    ['Ich [will] besser Deutsch [sprechen].', 'I want to speak better German.'],
+    ['Ich [kann] gut [kochen].', 'I can cook well.'],
+    ['Wir [müssen] morgen früh [aufstehen].', 'We have to get up early tomorrow.', ['Morgen müssen wir früh aufstehen.']],
+    ['Du [darfst] hier nicht [parken].', 'You aren\'t allowed to park here. (du)', ['Hier darfst du nicht parken.']],
+    ['[Möchten] Sie etwas [trinken]?', 'Would you like something to drink? (Sie)'],
+    ['Ich [will] eine neue Arbeit [finden].', 'I want to find a new job.', ['Ich will einen neuen Job finden.', 'Ich will eine neue Stelle finden.']],
+    ['Er [soll] viel Wasser [trinken].', 'He is supposed to drink a lot of water.'],
+    ['Wir [können] am Samstag [kommen].', 'We can come on Saturday.', ['Am Samstag können wir kommen.']],
+    ['Ich [muss] meine Tabletten [nehmen].', 'I have to take my tablets.'],
+    ['Ich [möchte] ein Konto [eröffnen].', 'I would like to open an account.'],
+    ['[Kann] ich mit Ihnen [sprechen]?', 'Can I speak with you? (Sie)']
   ]
 },
 {
@@ -162,7 +222,17 @@ window.PATTERNS = [
     ['Ich [stehe] jeden Tag um sechs Uhr [auf].', 'I get up at six o\'clock every day.'],
     ['[Machst] du bitte das Fenster [zu]?', 'Could you close the window, please? (du)', ['Machst du das Fenster bitte zu?']],
     ['Sie [holt] die Kinder um drei Uhr [ab].', 'She picks up the children at three o\'clock.'],
-    ['Der Laden [macht] um acht Uhr [auf].', 'The shop opens at eight o\'clock.']
+    ['Der Laden [macht] um acht Uhr [auf].', 'The shop opens at eight o\'clock.'],
+    ['Ich [mache] die Tür [auf].', 'I open the door.'],
+    ['Wann [kommst] du nach Hause [zurück]?', 'When are you coming back home? (du)'],
+    ['Der Film [fängt] um acht Uhr [an].', 'The film starts at eight o\'clock.'],
+    ['Ich [rufe] dich heute Abend [an].', 'I\'ll call you this evening. (du)', ['Heute Abend rufe ich dich an.']],
+    ['Wir [laden] unsere Nachbarn [ein].', 'We are inviting our neighbours.'],
+    ['Er [sieht] heute müde [aus].', 'He looks tired today.'],
+    ['[Steigen] Sie hier [aus]?', 'Are you getting off here? (Sie)'],
+    ['Ich [bringe] die Flaschen [zurück].', 'I\'m taking the bottles back.'],
+    ['Wir [sehen] abends [fern].', 'We watch TV in the evening.', ['Abends sehen wir fern.']],
+    ['Bitte [schalten] Sie das Handy [aus].', 'Please switch off the phone. (Sie)', ['Bitte schalten Sie Ihr Handy aus.', 'Schalten Sie bitte das Handy aus.']]
   ]
 },
 {
@@ -186,7 +256,17 @@ window.PATTERNS = [
     ['Er [hat] mich [angerufen].', 'He called me.'],
     ['Wann [bist] du nach Deutschland [gekommen]?', 'When did you come to Germany? (du)'],
     ['Wir [haben] eine neue Wohnung [gefunden].', 'We found a new apartment.'],
-    ['Ich [habe] meinen Schlüssel [vergessen].', 'I forgot my key.']
+    ['Ich [habe] meinen Schlüssel [vergessen].', 'I forgot my key.'],
+    ['Ich [habe] gestern Deutsch [gelernt].', 'I studied German yesterday.', ['Gestern habe ich Deutsch gelernt.']],
+    ['Wir [sind] am Wochenende ans Meer [gefahren].', 'We went to the sea at the weekend.', ['Am Wochenende sind wir ans Meer gefahren.']],
+    ['Was [hast] du am Samstag [gemacht]?', 'What did you do on Saturday? (du)'],
+    ['Er [hat] einen Brief [geschrieben].', 'He wrote a letter.'],
+    ['Ich [bin] heute früh [aufgestanden].', 'I got up early today.', ['Heute bin ich früh aufgestanden.']],
+    ['Sie [hat] mir [geholfen].', 'She helped me.'],
+    ['Wir [haben] Pizza [bestellt].', 'We ordered pizza.'],
+    ['Der Zug [ist] pünktlich [angekommen].', 'The train arrived on time.'],
+    ['Ich [habe] meine Mutter [besucht].', 'I visited my mother.'],
+    ['Was [ist] [passiert]?', 'What happened?']
   ]
 },
 {
@@ -210,7 +290,17 @@ window.PATTERNS = [
     ['Ich danke [Ihnen].', 'Thank you. (polite)'],
     ['Ich wohne seit [einem] Jahr hier.', 'I have been living here for one year.'],
     ['Wir gehen [zur] Bank.', 'We are going to the bank.'],
-    ['Ich spreche mit [dem] Vermieter.', 'I\'m speaking with the landlord.']
+    ['Ich spreche mit [dem] Vermieter.', 'I\'m speaking with the landlord.'],
+    ['Ich wohne bei [meinen] Eltern.', 'I live with my parents.'],
+    ['Wir fahren mit [dem] Zug nach Köln.', 'We are going to Cologne by train.'],
+    ['Das Buch gehört [mir].', 'The book belongs to me.'],
+    ['Ich gebe [dem] Kind einen Apfel.', 'I give the child an apple.'],
+    ['Nach [dem] Essen trinken wir Tee.', 'After the meal we drink tea.'],
+    ['Wie gefällt [dir] Deutschland?', 'How do you like Germany? (du)'],
+    ['Ich gehe mit [meiner] Freundin einkaufen.', 'I\'m going shopping with my friend (female).', ['Ich gehe mit meinem Freund einkaufen.']],
+    ['Die Apotheke ist gegenüber [dem] Bahnhof.', 'The pharmacy is opposite the station.', ['Die Apotheke ist gegenüber vom Bahnhof.']],
+    ['Das Essen schmeckt [mir] gut.', 'The food tastes good to me.'],
+    ['Seit [einer] Woche bin ich krank.', 'I have been sick for a week.', ['Ich bin seit einer Woche krank.']]
   ]
 },
 {
@@ -233,7 +323,17 @@ window.PATTERNS = [
     ['Ich hänge das Bild an [die] Wand.', 'I hang the picture on the wall.'],
     ['Das Bild hängt an [der] Wand.', 'The picture is hanging on the wall.'],
     ['Wir fahren am Wochenende [ans] Meer.', 'We are going to the sea at the weekend.'],
-    ['Das Auto steht vor [dem] Haus.', 'The car is in front of the house.']
+    ['Das Auto steht vor [dem] Haus.', 'The car is in front of the house.'],
+    ['Ich stelle die Flasche in [den] Kühlschrank.', 'I put the bottle in the fridge.'],
+    ['Die Milch steht [im] Kühlschrank.', 'The milk is in the fridge.', ['Die Milch ist im Kühlschrank.']],
+    ['Wir gehen heute [ins] Kino.', 'We are going to the cinema today.', ['Heute gehen wir ins Kino.']],
+    ['Der Schlüssel liegt unter [dem] Buch.', 'The key is under the book.', ['Der Schlüssel ist unter dem Buch.']],
+    ['Die Katze sitzt auf [dem] Sofa.', 'The cat is sitting on the sofa.'],
+    ['Ich hänge die Jacke in [den] Schrank.', 'I hang the jacket in the wardrobe.'],
+    ['Die Jacke hängt [im] Schrank.', 'The jacket is hanging in the wardrobe.'],
+    ['Wir warten vor [der] Tür.', 'We are waiting in front of the door.'],
+    ['Fährst du morgen in [die] Stadt?', 'Are you going into town tomorrow? (du)'],
+    ['Das Kind schläft [im] Bett.', 'The child is sleeping in bed.']
   ]
 },
 {
@@ -257,7 +357,17 @@ window.PATTERNS = [
     ['Ich weiß nicht, ob der Laden heute offen [ist].', 'I don\'t know if the shop is open today.'],
     ['Sie ist müde, weil sie schlecht geschlafen [hat].', 'She is tired because she slept badly.'],
     ['Ich hoffe, dass ich die Prüfung [bestehe].', 'I hope that I pass the exam.'],
-    ['Wenn ich Zeit [habe], koche ich gern.', 'When I have time, I like to cook.']
+    ['Wenn ich Zeit [habe], koche ich gern.', 'When I have time, I like to cook.'],
+    ['Ich kann nicht kommen, weil ich krank [bin].', 'I can\'t come because I\'m sick.'],
+    ['Ich weiß, dass du müde [bist].', 'I know that you are tired. (du)'],
+    ['Wenn ich Zeit [habe], besuche ich dich.', 'When I have time, I\'ll visit you. (du)'],
+    ['Sie fragt, ob du morgen [kommst].', 'She is asking whether you are coming tomorrow. (du)'],
+    ['Ich lerne viel, weil ich die Prüfung bestehen [will].', 'I study a lot because I want to pass the exam.'],
+    ['Es ist gut, dass du hier [bist].', 'It is good that you are here. (du)'],
+    ['Wenn der Bus nicht [kommt], nehme ich ein Taxi.', 'If the bus doesn\'t come, I\'ll take a taxi.'],
+    ['Ich bin froh, weil ich eine Wohnung gefunden [habe].', 'I\'m happy because I have found an apartment.'],
+    ['Weißt du, wann der Kurs [beginnt]?', 'Do you know when the course starts? (du)', ['Weißt du, wann der Kurs anfängt?']],
+    ['Der Arzt sagt, dass ich viel schlafen [soll].', 'The doctor (male) says that I should sleep a lot.', ['Die Ärztin sagt, dass ich viel schlafen soll.']]
   ]
 },
 {
@@ -279,7 +389,17 @@ window.PATTERNS = [
     ['Ich erinnere [mich] nicht.', 'I don\'t remember.'],
     ['Sie ärgert [sich] über den Lärm.', 'She is annoyed about the noise.'],
     ['Ich muss [mich] bei der Stadt ummelden.', 'I have to change my registration with the city.'],
-    ['Wir treffen [uns] um sieben Uhr.', 'We are meeting at seven o\'clock.']
+    ['Wir treffen [uns] um sieben Uhr.', 'We are meeting at seven o\'clock.'],
+    ['Ich wasche [mich] jeden Morgen.', 'I wash every morning.', ['Jeden Morgen wasche ich mich.']],
+    ['Freust du [dich] auf den Urlaub?', 'Are you looking forward to the holiday? (du)'],
+    ['Wir haben [uns] im Deutschkurs kennengelernt.', 'We met in the German course.'],
+    ['Er hat [sich] erkältet.', 'He has caught a cold.'],
+    ['Ich fühle [mich] heute nicht gut.', 'I don\'t feel well today.', ['Heute fühle ich mich nicht gut.']],
+    ['Beeil [dich], der Zug fährt gleich!', 'Hurry up, the train is leaving soon! (du)'],
+    ['Ich entschuldige [mich] für die Verspätung.', 'I apologise for being late.'],
+    ['Sie interessiert [sich] für Musik.', 'She is interested in music.'],
+    ['Ich ziehe [mich] schnell an.', 'I\'m getting dressed quickly.'],
+    ['Habt ihr [euch] gut erholt?', 'Did you (all) have a good rest?']
   ]
 },
 {
@@ -302,7 +422,17 @@ window.PATTERNS = [
     ['Sie [wollte] mich anrufen.', 'She wanted to call me.'],
     ['[Hattest] du einen schönen Tag?', 'Did you have a nice day? (du)'],
     ['Früher [durfte] man hier parken.', 'You used to be allowed to park here.', ['Früher durften Sie hier parken.', 'Früher durftest du hier parken.', 'Man durfte hier früher parken.']],
-    ['Der Arzt [hatte] heute keinen Termin frei.', 'The doctor (male) had no free appointment today.', ['Die Ärztin hatte heute keinen Termin frei.']]
+    ['Der Arzt [hatte] heute keinen Termin frei.', 'The doctor (male) had no free appointment today.', ['Die Ärztin hatte heute keinen Termin frei.']],
+    ['Ich [war] gestern beim Arzt.', 'I was at the doctor\'s yesterday.', ['Gestern war ich beim Arzt.', 'Ich war gestern bei der Ärztin.']],
+    ['Wir [hatten] viel Spaß.', 'We had a lot of fun.'],
+    ['Ich [musste] heute lange arbeiten.', 'I had to work late today.', ['Heute musste ich lange arbeiten.']],
+    ['Er [wollte] nach Hause gehen.', 'He wanted to go home.'],
+    ['[Konntest] du gut schlafen?', 'Were you able to sleep well? (du)'],
+    ['Der Kurs [war] sehr interessant.', 'The course was very interesting.'],
+    ['Wir [mussten] eine Stunde warten.', 'We had to wait an hour.'],
+    ['Ich [hatte] Kopfschmerzen.', 'I had a headache.'],
+    ['Als Kind [wollte] ich Ärztin werden.', 'As a child I wanted to become a doctor.', ['Als Kind wollte ich Arzt werden.']],
+    ['[Wart] ihr schon in Berlin?', 'Have you (all) been to Berlin yet?']
   ]
 },
 {
@@ -325,7 +455,17 @@ window.PATTERNS = [
     ['Am [liebsten] esse ich Reis.', 'Most of all I like eating rice.'],
     ['Können Sie bitte [langsamer] sprechen?', 'Can you speak more slowly, please? (Sie)', ['Können Sie langsamer sprechen, bitte?']],
     ['Mein Deutsch wird [besser].', 'My German is getting better.'],
-    ['Der Zug ist [schneller] als der Bus.', 'The train is faster than the bus.']
+    ['Der Zug ist [schneller] als der Bus.', 'The train is faster than the bus.'],
+    ['Der Bus ist [billiger] als das Taxi.', 'The bus is cheaper than the taxi.'],
+    ['Meine Schwester ist [älter] als ich.', 'My sister is older than me.'],
+    ['Heute ist es [wärmer] als gestern.', 'Today it is warmer than yesterday.', ['Es ist heute wärmer als gestern.']],
+    ['Was isst du am [liebsten]?', 'What do you like eating most? (du)'],
+    ['Das ist das [schönste] Zimmer.', 'That is the nicest room.'],
+    ['Mein Sohn ist so groß [wie] ich.', 'My son is as tall as me.'],
+    ['Deutsch ist [schwerer] als Englisch.', 'German is harder than English.'],
+    ['Im Sommer sind die Tage [länger].', 'In summer the days are longer.', ['Die Tage sind im Sommer länger.']],
+    ['Ich arbeite [mehr] als früher.', 'I work more than before.'],
+    ['In der Stadt ist das Fahrrad am [schnellsten].', 'In the city the bike is the fastest.', ['Das Fahrrad ist in der Stadt am schnellsten.']]
   ]
 },
 {
@@ -349,7 +489,17 @@ window.PATTERNS = [
     ['Es [wäre] schön, wenn du kommen könntest.', 'It would be nice if you could come. (du)'],
     ['[Könnte] ich das Fenster aufmachen?', 'Could I open the window?'],
     ['Ich [hätte] eine Frage.', 'I have a question. (polite)'],
-    ['Wir [sollten] früher losfahren.', 'We should leave earlier.']
+    ['Wir [sollten] früher losfahren.', 'We should leave earlier.'],
+    ['[Könnten] Sie das bitte wiederholen?', 'Could you repeat that, please? (Sie)', ['Könnten Sie das wiederholen, bitte?']],
+    ['Ich [hätte] gern einen Kaffee.', 'I would like a coffee.'],
+    ['Wenn ich reich [wäre], [würde] ich ein Haus kaufen.', 'If I were rich, I would buy a house.'],
+    ['[Würden] Sie mir bitte helfen?', 'Would you help me, please? (Sie)', ['Würden Sie mir helfen, bitte?']],
+    ['Du [solltest] mehr Wasser trinken.', 'You should drink more water. (du)'],
+    ['Ich [würde] lieber zu Hause bleiben.', 'I would rather stay at home.'],
+    ['[Könnte] ich bitte die Rechnung haben?', 'Could I have the bill, please?', ['Könnte ich die Rechnung haben, bitte?']],
+    ['Es [wäre] besser, früher zu kommen.', 'It would be better to come earlier.'],
+    ['Wenn ich du [wäre], [würde] ich den Kurs machen.', 'If I were you, I would do the course.'],
+    ['Ich [hätte] gern einen Termin am Montag.', 'I would like an appointment on Monday.']
   ]
 },
 {
@@ -371,7 +521,17 @@ window.PATTERNS = [
     ['Das ist der Mann, mit [dem] ich arbeite.', 'That is the man I work with.'],
     ['Die Kollegin, [der] ich geholfen habe, ist nett.', 'The colleague (female) I helped is nice.', ['Der Kollege, dem ich geholfen habe, ist nett.']],
     ['Das Restaurant, [das] du empfohlen hast, war super.', 'The restaurant you recommended was great. (du)'],
-    ['Kennst du jemanden, [der] gut Deutsch spricht?', 'Do you know someone who speaks German well? (du)']
+    ['Kennst du jemanden, [der] gut Deutsch spricht?', 'Do you know someone who speaks German well? (du)'],
+    ['Das ist der Bus, [der] zum Bahnhof fährt.', 'That is the bus that goes to the station.'],
+    ['Die Frau, [die] dort steht, ist meine Lehrerin.', 'The woman who is standing there is my teacher.'],
+    ['Ich habe ein Auto, [das] sehr alt ist.', 'I have a car that is very old.'],
+    ['Wie heißt der Arzt, [den] du empfohlen hast?', 'What is the name of the doctor (male) you recommended? (du)', ['Wie heißt die Ärztin, die du empfohlen hast?']],
+    ['Die Kinder, [die] im Park spielen, sind laut.', 'The children who are playing in the park are loud.'],
+    ['Das ist die Nachbarin, [der] ich oft helfe.', 'That is the neighbour (female) I often help.', ['Das ist der Nachbar, dem ich oft helfe.']],
+    ['Hier ist der Schlüssel, [den] du gesucht hast.', 'Here is the key you were looking for. (du)'],
+    ['Ich mag Leute, [die] ehrlich sind.', 'I like people who are honest.'],
+    ['Das ist das Haus, in [dem] ich wohne.', 'That is the house I live in.'],
+    ['Die Firma, bei [der] ich arbeite, ist groß.', 'The company I work for is big.']
   ]
 },
 {
@@ -393,7 +553,17 @@ window.PATTERNS = [
     ['Ich lerne Deutsch, um eine Arbeit zu [finden].', 'I\'m learning German in order to find a job.'],
     ['Ich gehe zur Apotheke, um Medikamente zu [kaufen].', 'I\'m going to the pharmacy to buy medicine.'],
     ['Ich habe vergessen, dich [anzurufen].', 'I forgot to call you. (du)'],
-    ['Es ist wichtig, pünktlich zu [sein].', 'It is important to be on time.']
+    ['Es ist wichtig, pünktlich zu [sein].', 'It is important to be on time.'],
+    ['Ich habe Hunger, deshalb [koche] ich jetzt.', 'I\'m hungry, so I\'m cooking now.'],
+    ['Obwohl es kalt [ist], gehen wir raus.', 'Although it is cold, we are going out.'],
+    ['Ich spare Geld, um ein Auto zu [kaufen].', 'I\'m saving money to buy a car.'],
+    ['Der Laden war zu, deshalb [habe] ich nichts gekauft.', 'The shop was closed, so I didn\'t buy anything.'],
+    ['Er ist müde, trotzdem [arbeitet] er weiter.', 'He is tired, but he keeps working anyway.'],
+    ['Ich gehe früh ins Bett, um fit zu [sein].', 'I go to bed early in order to be fit.'],
+    ['Obwohl ich wenig Zeit [habe], helfe ich dir.', 'Although I have little time, I\'ll help you. (du)'],
+    ['Hast du Lust, ins Kino zu [gehen]?', 'Do you feel like going to the cinema? (du)'],
+    ['Beeil dich, sonst [verpassen] wir den Zug.', 'Hurry, otherwise we\'ll miss the train. (du)'],
+    ['Es ist nicht leicht, Deutsch zu [lernen].', 'It isn\'t easy to learn German.']
   ]
 },
 {
@@ -416,7 +586,17 @@ window.PATTERNS = [
     ['Ihr Antrag [wird] [bearbeitet].', 'Your application is being processed. (Sie)'],
     ['Die Kinder [werden] um drei Uhr [abgeholt].', 'The children are picked up at three o\'clock.'],
     ['Das Formular [muss] [unterschrieben] werden.', 'The form must be signed.'],
-    ['Der Termin [wurde] [verschoben].', 'The appointment was postponed.']
+    ['Der Termin [wurde] [verschoben].', 'The appointment was postponed.'],
+    ['Das Fenster [wird] [geöffnet].', 'The window is being opened.'],
+    ['Das Auto [wird] [repariert].', 'The car is being repaired.'],
+    ['Die Rechnung [wurde] schon [bezahlt].', 'The bill was already paid.'],
+    ['Der Termin [wird] per E-Mail [bestätigt].', 'The appointment is confirmed by email.'],
+    ['Die Kinder [wurden] vom Arzt [untersucht].', 'The children were examined by the doctor (male).', ['Die Kinder wurden von der Ärztin untersucht.']],
+    ['Das Formular [muss] bis Montag [abgegeben] werden.', 'The form must be handed in by Monday.'],
+    ['Die Straße [wird] morgen [gesperrt].', 'The street will be closed tomorrow.', ['Morgen wird die Straße gesperrt.']],
+    ['Mein Fahrrad [wurde] [gestohlen].', 'My bike was stolen.'],
+    ['In der Bäckerei [wird] Brot [verkauft].', 'Bread is sold in the bakery.', ['Brot wird in der Bäckerei verkauft.']],
+    ['Der Müll [wird] am Dienstag [abgeholt].', 'The rubbish is collected on Tuesday.', ['Am Dienstag wird der Müll abgeholt.']]
   ]
 }
 ];
