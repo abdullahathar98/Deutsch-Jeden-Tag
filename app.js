@@ -17,13 +17,16 @@ const LANGS = { en: 'simple English', ur: 'Urdu written in Urdu script', ru: 'Ro
 function fill(s) {
   s = s && typeof s === 'object' ? s : {};
   return Object.assign({ v: 1, cards: {}, custom: [], patterns: {}, days: {}, writes: [] }, s,
-    { settings: Object.assign({ key: '', model: '', lang: 'en', rate: 0.9, newPerDay: 0 }, s.settings || {}) });
+    { settings: Object.assign({ key: '', model: '', lang: 'en', rate: 0.9, newPerDay: 0 }, s.settings || {},
+        { sync: Object.assign({ on: false, pw: '', last: 0 }, (s.settings && s.settings.sync) || {}) }) });
 }
 function load() { try { return fill(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return fill({}); } }
 // can this browser keep data? (private mode or blocked storage cannot)
 const storageOK = (() => { try { localStorage.setItem('deutsch.t', '1'); localStorage.removeItem('deutsch.t'); return true; } catch (e) { return false; } })();
 let S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save progress on this device'); } }
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save progress on this device'); } }
+// every change: remember when, store locally, and sync a few seconds later
+function save() { S.updatedAt = Date.now(); saveLocal(); queueSync(); }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -64,7 +67,7 @@ function addCustom(de, en, src) {
   if (S.custom.some(c => norm(c.de) === norm(de))) return false;
   const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   S.custom.push({ id, de, en, src });
-  S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: Date.now() };
+  S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: Date.now(), last: Date.now() };
   save(); return true;
 }
 
@@ -118,6 +121,7 @@ function diff(user, answer) {
 function grade(id, q) {
   const c = S.cards[id] || (S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: 0 });
   const now = Date.now();
+  c.last = now;
   if (q === 0) {
     c.lapses++; c.reps = 0; c.ivl = 0; c.ease = Math.max(1.3, c.ease - 0.2); c.due = now + 10 * 60e3;
   } else {
@@ -259,16 +263,117 @@ const TEACHER = () => `You are a patient, encouraging German teacher. The learne
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
 
+/* ---------- sync between devices (Vercel function + database) ---------- */
+// Merge two copies of the progress so nothing done on either device is lost.
+function mergeStates(a, b) {
+  if (!b) return a;
+  const out = fill(JSON.parse(JSON.stringify(a)));
+  const ua = a.updatedAt || 0, ub = b.updatedAt || 0;
+  // "Delete all progress" on one device wins over older progress on the other
+  if ((a.resetAt || 0) > ub) return out;
+  const base = (b.resetAt || 0) > ua ? fill({ settings: a.settings }) : out;
+  base.resetAt = Math.max(a.resetAt || 0, b.resetAt || 0);
+  for (const [id, cb] of Object.entries(b.cards || {})) {
+    const ca = base.cards[id];
+    if (!ca || (cb.last || 0) > (ca.last || 0) || ((cb.last || 0) === (ca.last || 0) && (cb.reps || 0) > (ca.reps || 0))) base.cards[id] = cb;
+  }
+  const ids = new Set(base.custom.map(c => c.id));
+  (b.custom || []).forEach(c => { if (!ids.has(c.id)) { base.custom.push(c); ids.add(c.id); } });
+  for (const [id, pb] of Object.entries(b.patterns || {})) {
+    const pa = base.patterns[id];
+    base.patterns[id] = pa ? { done: !!(pa.done || pb.done), best: Math.max(pa.best || 0, pb.best || 0), times: Math.max(pa.times || 0, pb.times || 0), at: Math.max(pa.at || 0, pb.at || 0) } : pb;
+  }
+  for (const [d, kb] of Object.entries(b.days || {})) {
+    const ka = base.days[d] || (base.days[d] = {});
+    for (const [k, n] of Object.entries(kb)) ka[k] = Math.max(ka[k] || 0, n);
+  }
+  const seen = new Set(base.writes.map(w => w.date + '|' + w.text));
+  (b.writes || []).forEach(w => { if (!seen.has(w.date + '|' + w.text)) base.writes.push(w); });
+  base.writes.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
+  base.writes = base.writes.slice(-30);
+  // settings: the newer device wins, but this device keeps its own sync login, and a key is never replaced by "no key"
+  if (ub > ua && b.settings) {
+    const mine = base.settings;
+    base.settings = Object.assign({}, mine, b.settings, { sync: mine.sync, key: b.settings.key || mine.key });
+    if (base.settings.key !== mine.key) base.settings.model = b.settings.model || '';
+  } else if (!base.settings.key && b.settings && b.settings.key) { base.settings.key = b.settings.key; base.settings.model = b.settings.model || ''; }
+  base.updatedAt = Math.max(ua, ub);
+  return base;
+}
+const forUpload = st => { const c = JSON.parse(JSON.stringify(st)); delete c.settings.sync; return c; };
+let syncTimer = null, syncing = null, syncErrShown = false;
+function queueSync() { if (!S.settings.sync.on) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 4000); }
+async function syncFetch(method, body) {
+  const r = await fetch('api/sync', {
+    method, cache: 'no-store',
+    headers: Object.assign({ 'x-sync-secret': S.settings.sync.pw }, body ? { 'content-type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const msg = r.status === 404 ? 'Sync only works on your Vercel address.' : j.message || 'Sync error ' + r.status;
+    throw Object.assign(new Error(msg), { status: r.status, code: j.error });
+  }
+  return j;
+}
+// pull → merge → push. Returns a short status text.
+function sync(manual) {
+  if (!S.settings.sync.on) return Promise.resolve('off');
+  if (!navigator.onLine) return Promise.resolve('offline');
+  if (syncing) return syncing;
+  clearTimeout(syncTimer);
+  syncing = (async () => {
+    try {
+      const before = JSON.stringify(forUpload(S));
+      const { state, created } = await syncFetch('GET');
+      const merged = mergeStates(S, state ? fill(state) : null);
+      merged.settings.sync = S.settings.sync;
+      const changedHere = JSON.stringify(forUpload(merged)) !== before;
+      S = merged;
+      if (!state || JSON.stringify(forUpload(fill(state))) !== JSON.stringify(forUpload(S))) await syncFetch('PUT', { state: forUpload(S) });
+      S.settings.sync.last = Date.now();
+      saveLocal();
+      if (changedHere) refreshAfterSync();
+      syncErrShown = false;
+      paintSyncStatus();
+      return created ? 'created' : 'ok';
+    } catch (e) {
+      if (e.status === 401) { S.settings.sync.on = false; saveLocal(); }
+      if (manual || !syncErrShown) { toast(e.message); syncErrShown = true; }
+      paintSyncStatus(e.message);
+      throw e;
+    } finally { syncing = null; }
+  })();
+  return syncing;
+}
+// redraw only calm screens, never an exercise in progress
+function refreshAfterSync() {
+  const h = (location.hash || '#home').slice(1);
+  if (['home', 'grammar'].includes(h) || h === '') route(true);
+  paintStreak();
+}
+function agoText(t) {
+  if (!t) return 'never';
+  const m = Math.round((Date.now() - t) / 60e3);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
+}
+function paintSyncStatus(err) {
+  const el = $('#syncstat'); if (!el) return;
+  el.innerHTML = err ? '<b class="bad">' + esc(err) + '</b>' : S.settings.sync.on ? '<b class="ok">Synced ✓</b> ' + esc(agoText(S.settings.sync.last)) : 'Not connected on this device.';
+}
+addEventListener('online', () => sync().catch(() => {}));
+document.addEventListener('visibilitychange', () => { if (S.settings.sync.on) sync().catch(() => {}); });
+
 /* ---------- router ---------- */
 const ROUTES = { home, review, grammar, write, settings };
-function route() {
+function route(keepScroll) {
   const h = (location.hash || '#home').slice(1);
   const [name, arg] = h.split(/-(.+)/);
   $$('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === (name === 'lesson' ? 'grammar' : name)));
   try { speechSynthesis.cancel(); } catch (e) {}
   if (name === 'lesson' && pat(arg)) lesson(arg);
   else (ROUTES[name] || home)();
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
   paintStreak();
 }
 addEventListener('hashchange', route);
@@ -292,6 +397,46 @@ ACT.key = b => {
 };
 ACT.mic = b => { const f = $('#' + b.dataset.for); if (f) listen(f, b); };
 ACT.go = b => { location.hash = b.dataset.to; };
+ACT.rules = b => openRules(b.dataset.p, b);
+
+/* ---------- rules panel: the pattern's rules, available during every exercise ---------- */
+const BOOK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>';
+const rulesBtn = (pid, label = 'Rules') => `<button class="rulesbtn" data-act="rules" data-p="${pid}" aria-haspopup="dialog">${BOOK_ICON}${esc(label)}</button>`;
+let sheetOpener = null;
+function rulesHTML(p) {
+  const num = PATTERNS.indexOf(p) + 1;
+  return `<span class="chip ${p.lvl}">Pattern ${num} · ${p.lvl}</span>
+    <h2 id="sheet-title" style="font-size:24px">${esc(p.title)}</h2>
+    <ul class="rules">${p.rules.map(x => `<li>${x}</li>`).join('')}</ul>
+    ${p.tip ? `<div class="tip"><b>Tip for you</b><br>${p.tip}</div>` : ''}
+    <h3>Examples</h3>
+    ${p.s.slice(0, 3).map(([de, en]) => `<div class="ex">${sayBtn(parse(de).text)}<div><span class="de" style="font-size:17px">${parse(de).parts.map(x => x.gap ? '<b style="color:var(--red)">' + esc(x.t) + '</b>' : esc(x.t)).join('')}</span><small>${esc(en)}</small></div></div>`).join('')}`;
+}
+function openRules(pid, opener) {
+  const p = pat(pid); if (!p) return;
+  sheetOpener = opener || document.activeElement;
+  let sh = $('#sheet');
+  if (!sh) {
+    sh = document.createElement('div'); sh.id = 'sheet';
+    sh.innerHTML = `<div class="sheet-bg" data-close></div>
+      <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-head"><span class="grab" aria-hidden="true"></span><button class="icon-btn" data-close aria-label="Close rules">✕</button></div>
+        <div class="sheet-body"></div></section>`;
+    document.body.appendChild(sh);
+    sh.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeRules(); });
+  }
+  $('.sheet-body', sh).innerHTML = rulesHTML(p);
+  $('.sheet-body', sh).scrollTop = 0;
+  sh.classList.add('open'); document.body.classList.add('sheet-open');
+  setTimeout(() => $('.sheet-head .icon-btn', sh).focus({ preventScroll: true }), 30);
+}
+function closeRules() {
+  const sh = $('#sheet'); if (!sh || !sh.classList.contains('open')) return;
+  sh.classList.remove('open'); document.body.classList.remove('sheet-open');
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRules(); });
+addEventListener('hashchange', closeRules);
 
 /* ================= HOME ================= */
 function nextPattern() { return PATTERNS.find(p => !(S.patterns[p.id] && S.patterns[p.id].done)); }
@@ -353,7 +498,7 @@ function review() {
     <div class="bar" aria-label="progress"><i style="width:${Math.round(R.i / R.queue.length * 100)}%"></i></div>
     <p class="muted">${R.i + 1} of ${R.queue.length}</p>
     <div class="card">
-      <span class="chip">${esc(from)}</span>
+      <div class="toprow"><span class="chip">${esc(from)}</span>${SENT[id] ? rulesBtn(SENT[id].pid) : ''}</div>
       <p class="prompt">${esc(c.en)}</p>
       ${answerBox('ans', 'Say it or type it in German…', 2)}
       <div class="row"><button id="check">Check</button><button class="ghost" id="idk">Show answer</button></div>
@@ -464,7 +609,7 @@ function drill() {
   const it = L.items[L.i], s = SENT[it.id], ps = parse(s.raw);
   const head = `<p><a href="#lesson-${p.id}" class="muted">‹ ${esc(p.title)}</a></p>
     <div class="bar"><i style="width:${Math.round(L.i / L.items.length * 100)}%"></i></div>
-    <p class="muted">${L.i + 1} of ${L.items.length}</p>`;
+    <div class="toprow"><p class="muted">${L.i + 1} of ${L.items.length}</p>${rulesBtn(p.id)}</div>`;
   if (it.type === 'gap') {
     let g = 0;
     const line = ps.parts.map(x => x.gap ? `<input type="text" class="gap" data-g="${g++}" size="${Math.max(3, x.t.length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="missing word">` : esc(x.t)).join('');
@@ -547,8 +692,8 @@ function lessonEnd() {
   let added = 0;
   p.s.forEach((_, i) => {
     const id = p.id + '-' + i;
-    if (!S.cards[id]) { S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: L.wrong.includes(id) ? Date.now() : Date.now() + DAY - 3 * 3600e3 }; added++; }
-    else if (L.wrong.includes(id)) S.cards[id].due = Math.min(S.cards[id].due, Date.now());
+    if (!S.cards[id]) { S.cards[id] = { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: L.wrong.includes(id) ? Date.now() : Date.now() + DAY - 3 * 3600e3, last: Date.now() }; added++; }
+    else if (L.wrong.includes(id)) { S.cards[id].due = Math.min(S.cards[id].due, Date.now()); S.cards[id].last = Date.now(); }
   });
   save(); mark('les');
   const next = PATTERNS[PATTERNS.indexOf(p) + 1];
@@ -573,6 +718,7 @@ function write() {
       <select id="task">${TASKS.map((x, i) => `<option value="${i}" ${i === W.task ? 'selected' : ''}>${x.p ? 'P' + (PATTERNS.indexOf(pat(x.p)) + 1) + ' · ' : ''}${esc(x.t.length > 70 ? x.t.slice(0, 68) + '…' : x.t)}</option>`).join('')}</select>
       <p class="prompt" style="font-size:18px;margin-top:12px">${esc(t.t)}</p>
       <p class="muted">Start like this: <i>${esc(t.h)}</i></p>
+      ${t.p ? `<div class="toprow" style="justify-content:flex-start">${rulesBtn(t.p, 'Rules for this task')}</div>` : ''}
       ${answerBox('txt', 'Schreib hier…', 6)}
       <div class="row"><button id="chk">Check my German</button></div>
       <div id="res"></div>
@@ -682,12 +828,24 @@ function settings() {
         <li>Tap <b>Create API key</b> and copy it.</li>
         <li>Paste it here and tap <b>Save &amp; test</b>.</li>
       </ol>
-      <p class="muted">The key stays only on this phone. On the free tier Google may use what you send to improve its products, so don't type private details (address, ID numbers, health data).</p>
+      <p class="muted">The key is kept on this device (and in your private sync database if sync is on). On the free tier Google may use what you send to improve its products, so don't type private details (address, ID numbers, health data).</p>
       <label for="key">Gemini API key</label>
       <input type="password" id="key" value="${esc(st.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…">
       <div class="row"><button id="savek">Save &amp; test</button><button class="ghost" id="showk">Show</button></div>
       <p id="kstat" class="muted">${st.key ? '<b class="ok">Key saved on this phone ✓</b> (ends in …' + esc(st.key.slice(-4)) + ')' + (st.model ? ' · using ' + esc(st.model) : '') : 'No key saved on this phone yet. Grammar drills and review work without it.'}</p>
       ${storageOK ? '' : '<p class="bad"><b>This browser is not saving anything</b> (private/incognito mode or blocked storage). Open the app in normal Chrome or from the home-screen icon.</p>'}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Sync phone &amp; laptop</h3>
+      <p class="muted">Keeps your progress, cards and Gemini key the same on all your devices. Use the same sync password everywhere. The first device you connect sets the password (at least 8 characters).</p>
+      ${st.sync.on ? `
+        <p id="syncstat"></p>
+        <div class="row"><button id="syncnow">Sync now</button><button class="ghost" id="syncoff">Disconnect this device</button></div>`
+      : `
+        <label for="syncpw">Sync password</label>
+        <input type="password" id="syncpw" autocomplete="current-password" spellcheck="false" placeholder="e.g. a sentence only you know">
+        <div class="row"><button id="syncon">Connect</button></div>
+        <p id="syncstat" class="muted"></p>`}
     </div>
     <div class="card">
       <label for="lang" style="margin-top:0">Explain my mistakes in</label>
@@ -698,11 +856,32 @@ function settings() {
     </div>
     <div class="card">
       <h3 style="margin-top:0">Backup</h3>
-      <p class="muted">Your progress is saved on this phone only. Copy a backup now and then (e.g. into a note or email to yourself).</p>
+      <p class="muted">${st.sync.on ? 'Sync keeps a copy online. An extra backup in a note never hurts.' : 'Without sync, your progress is saved on this device only. Copy a backup now and then (e.g. into a note or email to yourself).'}</p>
       <div class="row"><button class="ghost" id="exp">Copy backup</button><button class="ghost" id="imp">Restore backup</button></div>
       <textarea id="bk" rows="3" placeholder="Paste a backup here, then tap Restore backup" style="margin-top:10px"></textarea>
       <div class="row"><button class="red" id="reset">Delete all progress</button></div>
     </div>`;
+  paintSyncStatus();
+  const on = $('#syncon');
+  if (on) on.onclick = async () => {
+    const pw = $('#syncpw').value;
+    if (pw.length < 8) return toast('Use at least 8 characters');
+    S.settings.sync = { on: true, pw, last: 0 }; saveLocal();
+    on.disabled = true; $('#syncstat').innerHTML = '<span class="spin"></span> Connecting…';
+    try {
+      const r = await sync(true);
+      toast(r === 'created' ? 'Sync set up — use this password on your other devices' : 'Connected and synced');
+      settings();
+    } catch (e) { S.settings.sync.on = false; saveLocal(); on.disabled = false; }
+  };
+  const now = $('#syncnow');
+  if (now) now.onclick = async () => {
+    now.disabled = true; $('#syncstat').innerHTML = '<span class="spin"></span> Syncing…';
+    try { await sync(true); toast('Synced'); } catch (e) {}
+    if (S.settings.sync.on) now.disabled = false; else settings();
+  };
+  const off = $('#syncoff');
+  if (off) off.onclick = () => { S.settings.sync = { on: false, pw: '', last: 0 }; saveLocal(); toast('This device is disconnected. Your progress stays here.'); settings(); };
   $('#showk').onclick = () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; $('#showk').textContent = k.type === 'password' ? 'Show' : 'Hide'; };
   // save the key as soon as it is pasted or typed, so leaving Settings never loses it
   $('#key').addEventListener('input', e => {
@@ -722,7 +901,7 @@ function settings() {
   $('#lang').onchange = e => { S.settings.lang = e.target.value; save(); toast('Saved'); };
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); toast('Saved'); };
   $('#exp').onclick = async () => {
-    const data = JSON.stringify(Object.assign({}, S, { settings: Object.assign({}, S.settings, { key: '' }) }));
+    const data = JSON.stringify(Object.assign({}, S, { settings: Object.assign({}, S.settings, { key: '', sync: undefined }) }));
     $('#bk').value = data;
     try { await navigator.clipboard.writeText(data); toast('Backup copied'); } catch (e) { $('#bk').select(); toast('Select the text and copy it'); }
   };
@@ -730,19 +909,20 @@ function settings() {
     try {
       const d = JSON.parse($('#bk').value);
       if (!d || d.v !== 1 || !d.cards) throw new Error();
-      const key = S.settings.key; S = fill(d); if (!S.settings.key) S.settings.key = key; save(); toast('Backup restored'); location.hash = '#home';
+      const key = S.settings.key, sy = S.settings.sync; S = fill(d); if (!S.settings.key) S.settings.key = key; S.settings.sync = sy; save(); toast('Backup restored'); location.hash = '#home';
     } catch (e) { toast('That is not a valid backup'); }
   };
   let armed = false;
   $('#reset').onclick = () => {
     if (!armed) { armed = true; $('#reset').textContent = 'Tap again to delete everything'; setTimeout(() => { armed = false; const b = $('#reset'); if (b) b.textContent = 'Delete all progress'; }, 4000); return; }
-    const key = S.settings.key; S = fill({ settings: { key } }); save(); toast('Progress deleted'); location.hash = '#home';
+    const key = S.settings.key, sy = S.settings.sync; S = fill({ settings: { key, sync: sy }, resetAt: Date.now() }); save(); toast('Progress deleted'); location.hash = '#home';
   };
 }
 
 /* ---------- start ---------- */
 route();
+if (S.settings.sync.on) sync().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // test hook
-window.__app = { get S() { return S; }, judge, diff, norm, grade };
+window.__app = { get S() { return S; }, judge, diff, norm, grade, mergeStates, sync };
 }
