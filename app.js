@@ -20,6 +20,8 @@ function fill(s) {
     { settings: Object.assign({ key: '', model: '', lang: 'en', rate: 0.9, newPerDay: 0 }, s.settings || {}) });
 }
 function load() { try { return fill(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return fill({}); } }
+// can this browser keep data? (private mode or blocked storage cannot)
+const storageOK = (() => { try { localStorage.setItem('deutsch.t', '1'); localStorage.removeItem('deutsch.t'); return true; } catch (e) { return false; } })();
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save progress on this device'); } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
@@ -323,7 +325,7 @@ function home() {
     <a class="step ${t.wr ? 'done' : ''}" href="#write">
       <span class="n">${t.wr ? '✓' : 3}</span>
       <div><b>Write</b><small>${esc(task.t)}</small></div><span class="go">›</span></a>
-    ${S.settings.key ? '' : '<div class="notice">Tip: add your free Gemini key in <a href="#settings">Settings</a> so the app can explain your mistakes.</div>'}
+    ${!storageOK ? '<div class="notice bad"><b>Your progress is not being saved</b> — this browser blocks storage (private/incognito mode?). Open the app in normal Chrome or from the home-screen icon.</div>' : S.settings.key ? '' : '<div class="notice">No Gemini key saved on this phone yet. Add it in <a href="#settings">Settings</a> so the app can explain your mistakes.</div>'}
     <p class="muted" style="margin-top:18px">Then use one sentence from today with a real person — the baker, a neighbour, the bus driver.</p>`;
 }
 function greeting() { const h = new Date().getHours(); return h < 11 ? 'Guten Morgen!' : h < 18 ? 'Guten Tag!' : 'Guten Abend!'; }
@@ -684,7 +686,8 @@ function settings() {
       <label for="key">Gemini API key</label>
       <input type="password" id="key" value="${esc(st.key)}" autocomplete="off" spellcheck="false" placeholder="AIza…">
       <div class="row"><button id="savek">Save &amp; test</button><button class="ghost" id="showk">Show</button></div>
-      <p id="kstat" class="muted">${st.key ? (st.model ? 'Using model: ' + esc(st.model) : 'Key saved.') : 'No key yet. Grammar drills and review work without it.'}</p>
+      <p id="kstat" class="muted">${st.key ? '<b class="ok">Key saved on this phone ✓</b> (ends in …' + esc(st.key.slice(-4)) + ')' + (st.model ? ' · using ' + esc(st.model) : '') : 'No key saved on this phone yet. Grammar drills and review work without it.'}</p>
+      ${storageOK ? '' : '<p class="bad"><b>This browser is not saving anything</b> (private/incognito mode or blocked storage). Open the app in normal Chrome or from the home-screen icon.</p>'}
     </div>
     <div class="card">
       <label for="lang" style="margin-top:0">Explain my mistakes in</label>
@@ -701,6 +704,13 @@ function settings() {
       <div class="row"><button class="red" id="reset">Delete all progress</button></div>
     </div>`;
   $('#showk').onclick = () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; $('#showk').textContent = k.type === 'password' ? 'Show' : 'Hide'; };
+  // save the key as soon as it is pasted or typed, so leaving Settings never loses it
+  $('#key').addEventListener('input', e => {
+    const k = e.target.value.trim();
+    if (k === S.settings.key) return;
+    S.settings.key = k; S.settings.model = ''; save();
+    $('#kstat').innerHTML = k ? '<b class="ok">Saved on this phone ✓</b> Tap “Save &amp; test” to check it works.' : 'Key removed.';
+  });
   $('#savek').onclick = async () => {
     const k = $('#key').value.trim(); const ks = $('#kstat');
     S.settings.key = k; S.settings.model = ''; save();
